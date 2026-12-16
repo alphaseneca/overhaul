@@ -20,9 +20,9 @@ Everything below is set in the desk; nothing requires a code change.
 ## Catalogue
 
 1. **Devices** are ERPNext **Item Groups** ticked *Serviceable Device*. Groups
-   are categories; leaf groups are devices. Each leaf device picks a **Repair
-   Billing Item** (`overhaul_repair_item`) and **Service Billing Item**
-   (`overhaul_service_item`), whose `standard_rate` provides the default charge.
+   are categories; leaf groups are devices. Each leaf device picks a **Default
+   Repair Item** and **Default Service Item**, whose standard rate is the default
+   charge, and a **Default Service Mode** (In-House or On-Site).
    A group created under a device category is ticked automatically. Parts and
    other stock groups stay unticked and never appear as devices.
 2. **Brands** are ERPNext's own Brand list (Stock > Brand), shared with Items.
@@ -39,7 +39,7 @@ An order's total is:
 | Part | Source | Who sees it |
 |---|---|---|
 | Front desk charge | Overhaul Settings, frozen when the order is created | Everyone |
-| Service charge | The device's Repair or Service Billing Item rate (editable by front desk/managers) | Everyone |
+| Service charge | The device's Default Repair or Service Item rate (editable by front desk and managers) | Everyone |
 | Parts | Quantity x rate from the parts price list, frozen when added | Managers, front desk, accounts |
 
 Technician commission is a percentage of the service charge only, and needs
@@ -189,7 +189,8 @@ not. A website user cannot create a Customer or change who is linked. Their
 
 | Page | Shows |
 |---|---|
-| Service Orders (`/service-orders`) | Their orders with status (Received, In Service, Ready, Delivered) and, once Ready to Bill, the cost breakdown |
+| Service Orders (`/service-orders`) | Their orders with status (Received, In Service, Ready, In Delivery, Delivered, Cancelled) and, once Ready to Bill, the cost breakdown |
+| My Devices (`/my-devices`) | Their registered devices |
 | Account Summary (`/account-summary`) | Billed, paid and outstanding totals with the invoices behind them |
 | New Service Request (`/repair-order/new`) | The request form (a Frappe Web Form; edit its wording under **Web Form**) |
 

@@ -1,7 +1,8 @@
 # Roles and permissions
 
-Overhaul relies 100% on native standard ERPNext roles without any custom roles or custom role profiles.
-Assign standard ERPNext roles directly to users or use ERPNext's standard role profiles (e.g. `Sales`, `Inventory`, `Accounts`).
+Overhaul uses ERPNext's standard roles and creates no roles or role profiles.
+Give users these roles directly or through ERPNext's standard role profiles
+(for example `Sales`, `Inventory`, `Accounts`).
 
 | Workshop Function | Standard ERPNext Role | Standard Built-in Profile | Can |
 |---|---|---|---|
@@ -44,11 +45,13 @@ Delivery Note: their item rows show rates.
 
 ## What is enforced
 
-- Technicians have native `Maintenance User` role:
-  - Can read `Item` but cannot create Material Requests, Stock Entries, Sales Invoices, or Delivery Notes directly.
-  - Part rates and pricing sit at permlevel 1 (hidden/read-only for technicians).
-  - Can only see and accept jobs matching their assigned standard **Employee Group** (`In-House Technicians` or `On-Site Technicians`).
-  - Cannot take jobs without an assigned **Designation** (determines technician commission level).
-- Front Desk users have standard `Sales User` role.
-- Managers have standard `Maintenance Manager` role.
-- Website customers have the standard `Customer` role and see only the orders, devices and addresses of the Customer that lists them in Portal Users.
+- Technicians have the `Maintenance User` role:
+  - They request parts from the order; they cannot create Material Requests, Stock
+    Entries, Sales Invoices or Delivery Notes themselves.
+  - Part rates and prices are at permission level 1, so technicians do not see them.
+  - They see their own orders and the open jobs of their **Employee Group**
+    (`In-House Technicians`, `On-Site Technicians`), and accept only those jobs.
+  - While commission is enabled, they need a **Designation** to accept a job: it
+    sets their commission percentages.
+- Website customers have the `Customer` role and see only the orders, devices and
+  addresses of the Customer that lists them in Portal Users.

@@ -10,6 +10,7 @@ Draft --Submit to Queue--> Open --Accept Order--> In Repair / In Servicing
   Repaired / Serviced / Unrepairable / Unserviceable --Proceed to Billing--> Ready to Bill
   Ready to Bill --Send for Delivery--> Waiting For Delivery     (Delivery to Customer only)
   Waiting For Delivery --Dispatch--> Sent for Delivery --Mark Delivered--> Delivered --Close--> Closed
+  Waiting For Delivery --Mark Delivered--> Delivered        (delivered without a trip or Shipment)
   Ready to Bill --Close--> Closed            (On-Site and collected orders)
   Draft / Open / In Repair / In Servicing --Cancel--> Cancelled
 ```

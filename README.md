@@ -16,9 +16,11 @@ does not depend on any other custom app.
   once under one batch id, numbered `0x1`..`0xF`, invoiced and delivered
   together or one by one.
 - **Technician queue**: new jobs notify every eligible technician; the first to
-  accept takes the job. Technicians are limited to In-House, On-Site or both.
-- **Work logs and commission**: time is logged per session; primary and assistant
-  technicians earn commission by rank, paid through HRMS payroll.
+  accept takes the job. The technician's Employee Group (In-House Technicians,
+  On-Site Technicians or both) decides which jobs they see.
+- **Work logs and commission**: time is logged per work session; the accepted and
+  assistant technicians earn the commission percentages of their Designation,
+  paid through HRMS payroll.
 - **Parts**: technicians request parts, stores issue them. Part rates are hidden
   from technicians (permlevel 1).
 - **Billing and delivery**: one-click Sales Invoice and Delivery Note. Courier
@@ -28,7 +30,11 @@ does not depend on any other custom app.
   Notifications that the business edits; phone push through Frappe's relay.
 - **Print formats**: an 80 mm service receipt and a 60 × 40 mm device sticker
   with the order's barcode and a company contact QR code, edited in the desk.
-- **Website access for customers**: users listed in a Customer's Portal Users tab file service requests, pick their registered devices, and track their orders and balance.
+  With Printer Integration, the same receipt and sticker print on receipt and
+  label printers.
+- **Website access for customers**: users listed in a Customer's Portal Users tab
+  file service requests, see their registered devices, and track their orders and
+  balance.
 - **Pricing**: front desk charge + repair/service charge + parts from a separate
   parts price list; commission on the service charge only.
 - **Follow-up**: post-delivery checks and post-sales maintenance reminders.
