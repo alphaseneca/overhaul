@@ -6,13 +6,17 @@ Give users these roles directly or through ERPNext's standard role profiles
 
 | Workshop Function | Standard ERPNext Role | Standard Built-in Profile | Can |
 |---|---|---|---|
-| Front Desk | `Sales User` | `Sales` | Take walk-ins, create customers and repair orders, view deliveries. |
+| Front Desk | `Sales User` | `Sales` | Take walk-ins, create customers and orders, create Delivery Notes. |
 | Technician | `Maintenance User` | — | Accept jobs matching service mode, log repair sessions, request parts. |
 | Workshop Manager | `Maintenance Manager` | — | Everything above plus cost review, cancellations, dispatch, and settings. |
 | Stores / Parts | `Stock User` | `Inventory` | Issues spare parts from stock, receives inventory. |
-| Billing / Accounts | `Accounts User` | `Accounts` | Submits the Sales Invoices that a Sales User creates from orders; does not open orders. |
+| Billing / Accounts | `Accounts User` | `Accounts` | Creates and submits Sales Invoices and Payment Requests. |
 | Dispatch / Delivery | `Delivery User` | — | Submits Delivery Notes, manages delivery trips. |
 | Customer (website) | `Customer` | — | Website only: files requests and tracks the devices and orders of the Customer that lists them in Portal Users. |
+
+ERPNext lets only Accounts User and Accounts Manager create a Sales Invoice, and
+**Create Sales Invoice** on an order also needs write on the order. Give the user who
+bills orders both `Sales User` and `Accounts User`.
 
 ## Permissions to set
 
@@ -30,15 +34,16 @@ everything the workflow touches, so set these in **Role Permissions Manager**
 | Maintenance User | Customer | Read | Reading the order's customer |
 | Maintenance User | Brand | Read | Reading the device brand |
 | Maintenance User | Employee | Select | Technician fields on the order |
-| Maintenance Manager | Customer, Address | Read, Write, Create | Intake and customer edits |
+| Maintenance Manager | Customer | Read, Write, Create | Intake and customer edits |
 | Maintenance Manager | Brand | Read, Create | Adding a brand |
 | Maintenance Manager | Employee | Select | Assigning technicians |
 | Maintenance Manager | Material Request, Stock Entry, Delivery Note, Sales Invoice | Read | Reviewing costs and documents |
 | Maintenance Manager | Delivery Trip, Shipment | Read, Write, Create | Dispatch |
-| Stock User, Delivery User | Address | Read | Submitting a Delivery Note (ERPNext renders the address) |
 | Customer | Customer | Read | Website: their own Customer |
-| Customer | Address | Read, Write, Create | Website: their own addresses and new requests |
 | Customer | Brand | Read | Website: device brands |
+
+ERPNext already gives every user read, write and create on Address; Overhaul limits
+website customers to their own Customer's addresses.
 
 Do not give technicians read on Material Request, Stock Entry, Sales Invoice or
 Delivery Note: their item rows show rates.
