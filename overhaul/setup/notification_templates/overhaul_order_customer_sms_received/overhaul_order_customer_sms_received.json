@@ -1,0 +1,17 @@
+{
+ "name": "Overhaul Order Customer SMS - Received",
+ "module": "Overhaul",
+ "document_type": "Overhaul Order",
+ "event": "Value Change",
+ "value_changed": "workflow_state",
+ "enabled": 0,
+ "condition_type": "Python",
+ "condition": "doc.workflow_state == \"Open\"",
+ "channel": "SMS",
+ "message_type": "Plain Text",
+ "recipients": [
+  {
+   "receiver_by_document_field": "customer_mobile"
+  }
+ ]
+}

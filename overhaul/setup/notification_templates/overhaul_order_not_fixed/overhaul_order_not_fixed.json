@@ -1,0 +1,22 @@
+{
+ "name": "Overhaul Order Unrepairable or Unserviceable",
+ "module": "Overhaul",
+ "document_type": "Overhaul Order",
+ "event": "Value Change",
+ "value_changed": "workflow_state",
+ "channel": "System Notification",
+ "enabled": 1,
+ "condition_type": "Python",
+ "condition": "doc.workflow_state in (\"Unrepairable\", \"Unserviceable\")",
+ "subject": "{{ doc.name }}: {{ doc.workflow_state }}",
+ "message_type": "HTML",
+ "recipients": [
+  {
+   "receiver_by_role": "Maintenance Manager"
+  },
+  {
+   "receiver_by_role": "Sales User"
+  }
+ ],
+ "send_to_all_assignees": 0
+}

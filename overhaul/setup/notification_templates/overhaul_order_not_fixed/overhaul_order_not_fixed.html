@@ -1,0 +1,4 @@
+<p><b>{{ doc.name | e }}</b> ({{ doc.order_type | e }} - {{ doc.service_mode | e }}) - {{ (doc.device_description or doc.device_type or "") | e }}</p>
+<p>{{ _("Customer") }}: {{ (doc.customer_name or doc.customer) | e }}</p>
+<p>{{ _("Not Fixed Reason") }}: {{ doc.not_fixed_reason | e }}</p>
+{% if doc.resolution_notes %}<p>{{ _("Resolution Notes") }}: {{ doc.resolution_notes | striptags | e }}</p>{% endif %}

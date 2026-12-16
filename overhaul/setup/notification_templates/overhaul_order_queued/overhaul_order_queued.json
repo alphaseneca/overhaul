@@ -1,0 +1,22 @@
+{
+ "channel": "System Notification",
+ "condition": "doc.workflow_state == \"Open\"",
+ "condition_type": "Python",
+ "document_type": "Overhaul Order",
+ "enabled": 1,
+ "event": "Value Change",
+ "message_type": "HTML",
+ "module": "Overhaul",
+ "name": "Overhaul Order Queued",
+ "recipients": [
+  {
+   "receiver_by_role": "Maintenance Manager"
+  },
+  {
+   "receiver_by_role": "Sales User"
+  }
+ ],
+ "send_to_all_assignees": 0,
+ "subject": "{{ doc.name | e }} {{ \"released to the queue\" if doc.release_logs else \"in the queue\" }}",
+ "value_changed": "workflow_state"
+}

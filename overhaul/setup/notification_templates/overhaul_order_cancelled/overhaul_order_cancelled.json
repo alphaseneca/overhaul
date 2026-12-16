@@ -1,0 +1,22 @@
+{
+ "name": "Overhaul Order Cancelled",
+ "module": "Overhaul",
+ "document_type": "Overhaul Order",
+ "event": "Value Change",
+ "value_changed": "workflow_state",
+ "channel": "System Notification",
+ "enabled": 1,
+ "condition_type": "Python",
+ "condition": "doc.workflow_state == \"Cancelled\"",
+ "subject": "{{ doc.name }} cancelled",
+ "message_type": "HTML",
+ "recipients": [
+  {
+   "receiver_by_role": "Maintenance Manager"
+  },
+  {
+   "receiver_by_role": "Sales User"
+  }
+ ],
+ "send_to_all_assignees": 1
+}

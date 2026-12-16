@@ -1,0 +1,11 @@
+{%- set company = frappe.db.get_single_value("Global Defaults", "default_company") -%}
+{%- set phone = frappe.db.get_value("Company", company, "phone_no") if company else None -%}
+{%- set kind = "repaired" if doc.order_type == "Repair" else "serviced" -%}
+{%- if doc.service_mode == "On-Site" -%}
+Hi {{ doc.customer_name }}, we could not get your device {{ kind }}. ID: {{ doc.order_id }}. Reason: {{ doc.not_fixed_reason }}.
+{%- elif doc.delivery_to_customer -%}
+Hi {{ doc.customer_name }}, we could not get your device {{ kind }}. ID: {{ doc.order_id }}. Reason: {{ doc.not_fixed_reason }}. We will return it to your address.
+{%- else -%}
+Hi {{ doc.customer_name }}, we could not get your device {{ kind }}. ID: {{ doc.order_id }}. Reason: {{ doc.not_fixed_reason }}. Please collect it from our store.
+{%- endif %} - {{ company }}{% if phone %}
+{{ phone }}{% endif %}

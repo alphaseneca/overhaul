@@ -1,0 +1,12 @@
+{%- set company = frappe.db.get_single_value("Global Defaults", "default_company") -%}
+{%- set phone = frappe.db.get_value("Company", company, "phone_no") if company else None -%}
+{%- set kind = "repair" if doc.order_type == "Repair" else "service" -%}
+<p>Hi {{ doc.customer_name | e }},</p>
+{% if doc.service_mode == "On-Site" %}
+<p>Your on-site {{ kind }} is complete. ID: <b>{{ doc.order_id | e }}</b>. Thank you.</p>
+{% elif doc.delivery_to_customer %}
+<p>Your device {{ kind }} is complete. ID: <b>{{ doc.order_id | e }}</b>. We will deliver it to your address.</p>
+{% else %}
+<p>Your device {{ kind }} is complete. ID: <b>{{ doc.order_id | e }}</b>. Please collect it from our store.</p>
+{% endif %}
+<p>{{ (company or "") | e }}{% if phone %}<br>{{ phone | e }}{% endif %}</p>

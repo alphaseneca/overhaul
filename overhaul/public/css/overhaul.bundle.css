@@ -1,0 +1,23 @@
+/* Overhaul desk styles */
+
+:root {
+	--overhaul-accent: var(--primary);
+	--overhaul-surface: var(--card-bg);
+}
+
+.overhaul-sub {
+	color: var(--text-muted);
+	font-size: var(--text-sm, 13px);
+}
+
+.overhaul-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: var(--border-radius-sm, 4px);
+	background: var(--control-bg);
+	color: var(--text-color);
+	font-size: var(--text-xs, 11px);
+	font-weight: 500;
+	border: 1px solid var(--border-color);
+}

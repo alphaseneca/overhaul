@@ -1,0 +1,22 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<h3 class="mb-3">{{ _("My Devices") }}</h3>
+{% if devices %}
+<table class="table">
+	<thead><tr><th>{{ _("Device") }}</th><th>{{ _("Brand") }}</th><th>{{ _("Serial") }}</th><th>{{ _("Warranty until") }}</th></tr></thead>
+	<tbody>
+	{% for d in devices %}
+	<tr>
+		<td>{{ (d.model_name or d.device_type) | e }}</td>
+		<td>{{ (d.brand or "") | e }}</td>
+		<td>{{ (d.serial_number or "") | e }}</td>
+		<td>{{ (frappe.format_date(d.warranty_expiry_date) if d.warranty_expiry_date else "-") | e }}</td>
+	</tr>
+	{% endfor %}
+	</tbody>
+</table>
+{% else %}
+<p class="text-muted">{{ _("No registered devices yet.") }}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% if order %}
+<a href="/service-orders" class="text-muted">&larr; {{ _("All service orders") }}</a>
+<h3 class="mt-3">{{ order.order_id | e }}</h3>
+<p class="text-muted">{{ (order.device_description or order.device_type) | e }}{% if order.serial_no %} &middot; {{ _("Serial") }} {{ order.serial_no | e }}{% endif %}</p>
+
+<div class="d-flex flex-wrap my-4" style="gap: 0.5rem">
+	{% for step in order.timeline %}
+	<span class="indicator-pill {{ 'green' if step.done else 'gray' }}">{{ _(step.label) | e }}</span>
+	{% endfor %}
+	{% if order.stage == "Cancelled" %}<span class="indicator-pill red">{{ _("Cancelled") }}</span>{% endif %}
+</div>
+
+<table class="table table-sm">
+	<tr><td class="text-muted">{{ _("Order Type") }}</td><td>{{ _(order.order_type or "") | e }}</td></tr>
+	<tr><td class="text-muted">{{ _("Where") }}</td><td>{{ _(order.service_mode) | e }}</td></tr>
+	<tr><td class="text-muted">{{ _("Received") }}</td><td>{{ frappe.format_date(order.intake_date or order.creation) | e }}</td></tr>
+	{% if order.delivered_at %}<tr><td class="text-muted">{{ _("Delivered") }}</td><td>{{ frappe.format_date(order.delivered_at) | e }}</td></tr>{% endif %}
+	<tr><td class="text-muted">{{ _("Reported issue") }}</td><td>{{ frappe.utils.strip_html(order.issue_description or "") | e }}</td></tr>
+</table>
+
+<h5 class="mt-4">{{ _("Cost") }}</h5>
+{% if order.costed %}
+<table class="table table-sm">
+	{% if order.front_desk_charge %}<tr><td>{{ _("Front desk charge") }}</td><td class="text-right">{{ frappe.utils.fmt_money(order.front_desk_charge) | e }}</td></tr>{% endif %}
+	<tr><td>{{ _("Service charge") }}</td><td class="text-right">{{ frappe.utils.fmt_money(order.service_charge) | e }}</td></tr>
+	{% for part in order.parts %}
+	<tr><td>{{ (part.item_name or part.item_code) | e }} &times; {{ part.qty | int }}</td><td class="text-right">{{ frappe.utils.fmt_money(part.qty * part.rate) | e }}</td></tr>
+	{% endfor %}
+	<tr class="font-weight-bold"><td>{{ _("Total") }}</td><td class="text-right">{{ frappe.utils.fmt_money(order.total_amount) | e }}</td></tr>
+</table>
+{% else %}
+<p class="text-muted">{{ _("The cost will be shown when the work is complete.") }}</p>
+{% endif %}
+
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h3 class="m-0">{{ _("Service Orders") }}</h3>
+	<a class="btn btn-primary btn-sm" href="/repair-order/new">{{ _("New Service Request") }}</a>
+</div>
+{% if orders %}
+<table class="table">
+	<thead><tr><th>{{ _("Order") }}</th><th>{{ _("Device") }}</th><th>{{ _("Status") }}</th><th>{{ _("Received") }}</th><th class="text-right">{{ _("Amount") }}</th></tr></thead>
+	<tbody>
+	{% for o in orders %}
+	<tr>
+		<td><a href="/service-orders?order={{ o.name | urlencode }}">{{ o.order_id | e }}</a></td>
+		<td>{{ (o.device_description or o.device_type) | e }}{% if o.serial_no %}<br><small class="text-muted">{{ o.serial_no | e }}</small>{% endif %}</td>
+		<td><span class="indicator-pill {{ {'Received': 'blue', 'In Service': 'orange', 'Ready': 'purple', 'Delivered': 'green', 'Cancelled': 'red'}.get(o.stage, 'gray') }}">{{ _(o.stage) | e }}</span></td>
+		<td>{{ frappe.format_date(o.intake_date or o.creation) | e }}</td>
+		<td class="text-right">{{ (frappe.utils.fmt_money(o.total_amount) if o.total_amount is not none else "-") | e }}</td>
+	</tr>
+	{% endfor %}
+	</tbody>
+</table>
+{% else %}
+<p class="text-muted">{{ _("No service orders yet.") }}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

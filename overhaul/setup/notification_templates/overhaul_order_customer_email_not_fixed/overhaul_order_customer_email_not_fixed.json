@@ -1,0 +1,18 @@
+{
+ "name": "Overhaul Order Customer Email - Unrepairable or Unserviceable",
+ "module": "Overhaul",
+ "document_type": "Overhaul Order",
+ "event": "Value Change",
+ "value_changed": "workflow_state",
+ "enabled": 0,
+ "condition_type": "Python",
+ "condition": "doc.workflow_state in (\"Unrepairable\", \"Unserviceable\")",
+ "channel": "Email",
+ "subject": "Your device {{ doc.order_id }} is {{ doc.workflow_state | lower }}",
+ "message_type": "HTML",
+ "recipients": [
+  {
+   "receiver_by_document_field": "customer_email"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+# Overhaul
+
+Repair and service management for ERPNext v16: intake at the front desk or
+on the website, a self-assign technician queue, parts requests, work logs,
+technician commission, billing, delivery and post-sales follow-up.
+
+Overhaul builds on standard ERPNext documents (Customer, Address, Employee,
+Material Request, Stock Entry, Sales Invoice, Delivery Note, Delivery Trip) and
+does not depend on any other custom app.
+
+## Features
+
+- **Intake**: Repair or Service orders, In-House or On-Site, with a device
+  catalogue (category > sub-category > device) and a service catalogue.
+- **Batches**: tick *Batch Intake* on a new order to book up to 15 units at
+  once under one batch id, numbered `0x1`..`0xF`, invoiced and delivered
+  together or one by one.
+- **Technician queue**: new jobs notify every eligible technician; the first to
+  accept takes the job. Technicians are limited to In-House, On-Site or both.
+- **Work logs and commission**: time is logged per session; primary and assistant
+  technicians earn commission by rank, paid through HRMS payroll.
+- **Parts**: technicians request parts, stores issue them. Part rates are hidden
+  from technicians (permlevel 1).
+- **Billing and delivery**: one-click Sales Invoice and Delivery Note. Courier
+  shipping, payment collection and POS are left to the ERPNext documents created
+  here, so any courier or payment app can work from them.
+- **Notifications**: desk bell, SMS and email through Frappe
+  Notifications that the business edits; phone push through Frappe's relay.
+- **Print formats**: an 80 mm service receipt and a 60 × 40 mm device sticker
+  with the order's barcode and a company contact QR code, edited in the desk.
+- **Website access for customers**: users listed in a Customer's Portal Users tab file service requests, pick their registered devices, and track their orders and balance.
+- **Pricing**: front desk charge + repair/service charge + parts from a separate
+  parts price list; commission on the service charge only.
+- **Follow-up**: post-delivery checks and post-sales maintenance reminders.
+
+## Requirements
+
+- Frappe and ERPNext `version-16`
+- HRMS `version-16` (commission is paid through payroll)
+
+Frappe installs these first when they are missing, and does not let them be uninstalled
+while this app is installed.
+
+## Install
+
+```bash
+bench get-app https://github.com/alphaseneca/overhaul.git --branch main
+bench --site <site> install-app overhaul
+```
+
+Then open **Overhaul Settings** and work through [docs/configuration.md](docs/configuration.md).
+
+## Documentation
+
+- [Configuration](docs/configuration.md)
+- [Roles and permissions](docs/roles.md)
+- [Order workflow](docs/workflow.md)
+- [Working with other apps](docs/integrations.md)
+
+## Development
+
+```bash
+pre-commit install
+bench --site <site> set-config allow_tests true
+bench --site <site> run-tests --app overhaul
+```
+
+## License
+
+GNU General Public License v3.0. See [license.txt](license.txt).

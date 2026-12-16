@@ -1,0 +1,5 @@
+{%- set company = frappe.db.get_single_value("Global Defaults", "default_company") -%}
+{%- set phone = frappe.db.get_value("Company", company, "phone_no") if company else None -%}
+{%- set kind = "repair" if doc.order_type == "Repair" else "service" -%}
+Hi {{ doc.customer_name }}, your device is on its way to you. ID: {{ doc.order_id }}. - {{ company }}{% if phone %}
+{{ phone }}{% endif %}

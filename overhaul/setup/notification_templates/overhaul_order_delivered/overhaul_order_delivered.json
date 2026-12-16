@@ -1,0 +1,22 @@
+{
+ "channel": "System Notification",
+ "condition": "doc.workflow_state == \"Delivered\"",
+ "condition_type": "Python",
+ "document_type": "Overhaul Order",
+ "enabled": 1,
+ "event": "Value Change",
+ "message_type": "HTML",
+ "module": "Overhaul",
+ "name": "Overhaul Order Delivered",
+ "recipients": [
+  {
+   "receiver_by_role": "Maintenance Manager"
+  },
+  {
+   "receiver_by_role": "Sales User"
+  }
+ ],
+ "send_to_all_assignees": 0,
+ "subject": "{{ doc.name }} delivered",
+ "value_changed": "workflow_state"
+}

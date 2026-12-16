@@ -1,0 +1,22 @@
+{
+ "name": "Overhaul Order Work Completed",
+ "module": "Overhaul",
+ "document_type": "Overhaul Order",
+ "event": "Value Change",
+ "value_changed": "workflow_state",
+ "channel": "System Notification",
+ "enabled": 1,
+ "condition_type": "Python",
+ "condition": "doc.workflow_state == \"Repaired\" or doc.workflow_state == \"Serviced\"",
+ "subject": "{{ doc.name }}: {{ doc.order_type }} completed",
+ "message_type": "HTML",
+ "recipients": [
+  {
+   "receiver_by_role": "Maintenance Manager"
+  },
+  {
+   "receiver_by_role": "Sales User"
+  }
+ ],
+ "send_to_all_assignees": 0
+}

@@ -1,0 +1,68 @@
+{
+ "creation": "2026-07-06 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "release_reason",
+  "release_notes",
+  "released_at",
+  "released_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "release_reason",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Release Reason",
+   "options": "Wrong Assignment\nParts Not Available\nNeeds Senior Technician\nCustomer Request\nOther",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "release_notes",
+   "fieldtype": "Small Text",
+   "label": "Release Notes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "released_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Released At",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "released_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Released By",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "modified": "2026-12-08 20:56:42.788872",
+ "module": "Overhaul",
+ "name": "Overhaul Release Log",
+ "permissions": []
+}

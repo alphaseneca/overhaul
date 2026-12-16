@@ -1,0 +1,234 @@
+{
+ "autoname": "format:DEV-{customer}-{#####}",
+ "creation": "2026-07-06 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "device_section",
+  "customer",
+  "device_category",
+  "device_type",
+  "brand",
+  "model_name",
+  "device_col_break",
+  "serial_number",
+  "color",
+  "has_warranty",
+  "warranty_expiry_date",
+  "serial_no",
+  "sales_section",
+  "item_code",
+  "purchase_date",
+  "sales_col_break",
+  "sales_invoice",
+  "delivery_note",
+  "purchase_year",
+  "service_section",
+  "next_followup_date",
+  "last_followup_date",
+  "service_col_break",
+  "followup_status",
+  "reported_issue"
+ ],
+ "fields": [
+  {
+   "fieldname": "device_section",
+   "fieldtype": "Section Break",
+   "label": "Device Details"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "device_category",
+   "fieldtype": "Link",
+   "label": "Device Category",
+   "options": "Item Group"
+  },
+  {
+   "fieldname": "device_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Device",
+   "options": "Item Group"
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand",
+   "options": "Brand"
+  },
+  {
+   "fieldname": "model_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Model"
+  },
+  {
+   "fieldname": "device_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "serial_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Serial No",
+   "search_index": 1
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Data",
+   "label": "Color"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_warranty",
+   "fieldtype": "Check",
+   "label": "Under Warranty"
+  },
+  {
+   "depends_on": "eval:doc.has_warranty",
+   "fieldname": "warranty_expiry_date",
+   "fieldtype": "Date",
+   "label": "Warranty Expiry Date"
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "ERPNext Serial No",
+   "options": "Serial No"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.sales_invoice || doc.delivery_note || doc.item_code || doc.purchase_date",
+   "fieldname": "sales_section",
+   "fieldtype": "Section Break",
+   "label": "Purchase"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "purchase_date",
+   "fieldtype": "Date",
+   "label": "Purchase Date"
+  },
+  {
+   "fieldname": "sales_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "label": "Delivery Note",
+   "options": "Delivery Note"
+  },
+  {
+   "fieldname": "purchase_year",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Purchase Year"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.next_followup_date || doc.last_followup_date",
+   "fieldname": "service_section",
+   "fieldtype": "Section Break",
+   "label": "Follow-Up"
+  },
+  {
+   "fieldname": "next_followup_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Next Follow-Up Date",
+   "search_index": 1
+  },
+  {
+   "fieldname": "last_followup_date",
+   "fieldtype": "Date",
+   "label": "Last Follow-Up Date"
+  },
+  {
+   "fieldname": "service_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "followup_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Follow-Up Status",
+   "options": "Pending\nFollowed Up\nService Booked\nDeclined",
+   "search_index": 1
+  },
+  {
+   "fieldname": "reported_issue",
+   "fieldtype": "Small Text",
+   "label": "Reported Issue"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 14:00:00.000000",
+ "module": "Overhaul",
+ "name": "Overhaul Customer Device",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales User",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Maintenance Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Customer"
+  },
+  {
+   "read": 1,
+   "role": "Maintenance User"
+  }
+ ],
+ "search_fields": "brand,model_name,serial_number",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "model_name",
+ "track_changes": 1
+}

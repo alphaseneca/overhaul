@@ -1,0 +1,781 @@
+{
+ "allow_import": 1,
+ "creation": "2026-07-03 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "customer_section",
+  "customer",
+  "customer_name",
+  "customer_type",
+  "customer_email",
+  "customer_mobile",
+  "customer_address",
+  "address_display",
+  "customer_column_break",
+  "order_id",
+  "batch_order_id",
+  "unit_number",
+  "total_units",
+  "intake_source",
+  "intake_date",
+  "priority",
+  "is_batch",
+  "device_section",
+  "batch_units",
+  "device_already_registered",
+  "customer_device",
+  "device_category",
+  "device_type",
+  "brand",
+  "model",
+  "serial_no",
+  "device_column_break",
+  "issue_description",
+  "device_photo",
+  "job_section",
+  "order_type",
+  "service_mode",
+  "pickup_from_customer",
+  "delivery_to_customer",
+  "pickup_scheduled_at",
+  "parts_labor_tab",
+  "assignment_section",
+  "accepted_technician",
+  "accepted_technician_name",
+  "accepted_at",
+  "assistant_technician",
+  "assistant_technician_name",
+  "assignment_column_break",
+  "total_logged_hours",
+  "accepted_technician_commission",
+  "assistant_technician_commission",
+  "parts_section",
+  "items",
+  "notes_section",
+  "diagnosis_notes",
+  "notes_column_break",
+  "resolution_notes",
+  "not_fixed_reason",
+  "billing_erp_tab",
+  "billing_section",
+  "front_desk_charge",
+  "service_charge",
+  "parts_total",
+  "total_amount",
+  "billing_column_break",
+  "device_description",
+  "erp_links_section",
+  "material_request",
+  "delivery_note",
+  "delivery_trip",
+  "shipment",
+  "sales_invoice",
+  "erp_links_column_break",
+  "delivered_at",
+  "followup_date",
+  "followup_completed",
+  "workflow_state",
+  "status",
+  "history_tab",
+  "work_logs_section",
+  "work_logs",
+  "release_logs_section",
+  "release_logs"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "customer_section",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "customer.customer_type",
+   "fieldname": "customer_type",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Customer Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_email",
+   "fieldtype": "Data",
+   "label": "Customer Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_mobile",
+   "fieldtype": "Data",
+   "label": "Customer Mobile",
+   "options": "Phone",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_address",
+   "fieldtype": "Link",
+   "label": "Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "address_display",
+   "fieldtype": "Text Editor",
+   "label": "Address Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "order_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Order ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "batch_order_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Batch Order ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "default": "0x1",
+   "fieldname": "unit_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Unit Number",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "total_units",
+   "fieldtype": "Int",
+   "label": "Total Units",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "Front Desk",
+   "fieldname": "intake_source",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Intake Source",
+   "options": "Front Desk\nWebsite\nSocial Media"
+  },
+  {
+   "default": "Today",
+   "fieldname": "intake_date",
+   "fieldtype": "Date",
+   "label": "Intake Date",
+   "no_copy": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Normal",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Priority",
+   "options": "Low\nNormal\nHigh\nUrgent"
+  },
+  {
+   "depends_on": "eval:doc.__islocal",
+   "fieldname": "is_batch",
+   "fieldtype": "Check",
+   "label": "Batch Intake",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "device_section",
+   "fieldtype": "Section Break",
+   "label": "Device"
+  },
+  {
+   "depends_on": "eval:doc.is_batch",
+   "fieldname": "batch_units",
+   "fieldtype": "Table",
+   "label": "Units",
+   "no_copy": 1,
+   "options": "Overhaul Batch Unit"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "device_already_registered",
+   "fieldtype": "Check",
+   "label": "Device Already Registered"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch && doc.device_already_registered",
+   "fieldname": "customer_device",
+   "fieldtype": "Link",
+   "label": "Registered Device",
+   "options": "Overhaul Customer Device"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "device_category",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Device Category",
+   "options": "Item Group"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "device_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Device",
+   "mandatory_depends_on": "eval:!doc.is_batch",
+   "options": "Item Group"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand",
+   "options": "Brand"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Model"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "serial_no",
+   "fieldtype": "Data",
+   "label": "Serial No"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "device_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "issue_description",
+   "fieldtype": "Text Editor",
+   "label": "Issue",
+   "mandatory_depends_on": "eval:!doc.is_batch"
+  },
+  {
+   "depends_on": "eval:!doc.is_batch",
+   "fieldname": "device_photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "fieldname": "job_section",
+   "fieldtype": "Section Break",
+   "label": "Job Details"
+  },
+  {
+   "default": "Repair",
+   "fieldname": "order_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Order Type",
+   "options": "Repair\nService",
+   "reqd": 1
+  },
+  {
+   "default": "In-House",
+   "fieldname": "service_mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Service Mode",
+   "options": "In-House\nOn-Site",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.service_mode=='In-House'",
+   "fieldname": "pickup_from_customer",
+   "fieldtype": "Check",
+   "label": "Pickup from Customer"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.service_mode=='In-House'",
+   "fieldname": "delivery_to_customer",
+   "fieldtype": "Check",
+   "label": "Delivery to Customer"
+  },
+  {
+   "depends_on": "eval:doc.service_mode=='In-House' && doc.pickup_from_customer",
+   "fieldname": "pickup_scheduled_at",
+   "fieldtype": "Datetime",
+   "label": "Pickup Scheduled At"
+  },
+  {
+   "fieldname": "parts_labor_tab",
+   "fieldtype": "Tab Break",
+   "label": "Parts & Labor"
+  },
+  {
+   "fieldname": "assignment_section",
+   "fieldtype": "Section Break",
+   "label": "Assignment"
+  },
+  {
+   "fieldname": "accepted_technician",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Accepted Technician",
+   "no_copy": 1,
+   "options": "Employee",
+   "permlevel": 2,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "depends_on": "eval:doc.accepted_technician",
+   "fieldname": "accepted_technician_name",
+   "fieldtype": "Data",
+   "label": "Accepted Technician Name",
+   "no_copy": 1,
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "accepted_at",
+   "fieldtype": "Datetime",
+   "label": "Accepted At",
+   "no_copy": 1,
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.accepted_technician",
+   "fieldname": "assistant_technician",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Assistant Technician",
+   "no_copy": 1,
+   "options": "Employee",
+   "permlevel": 2,
+   "search_index": 1
+  },
+  {
+   "depends_on": "eval:doc.assistant_technician",
+   "fieldname": "assistant_technician_name",
+   "fieldtype": "Data",
+   "label": "Assistant Technician Name",
+   "no_copy": 1,
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "assignment_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_logged_hours",
+   "fieldtype": "Float",
+   "label": "Total Logged Hours",
+   "no_copy": 1,
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "accepted_technician_commission",
+   "fieldtype": "Currency",
+   "label": "Accepted Technician Commission",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "assistant_technician_commission",
+   "fieldtype": "Currency",
+   "label": "Assistant Technician Commission",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "parts_section",
+   "fieldtype": "Section Break",
+   "label": "Parts & Materials"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "no_copy": 1,
+   "options": "Overhaul Order Item"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "diagnosis_notes",
+   "fieldtype": "Text Editor",
+   "label": "Diagnosis Notes",
+   "no_copy": 1,
+   "permlevel": 2
+  },
+  {
+   "fieldname": "notes_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "resolution_notes",
+   "fieldtype": "Text Editor",
+   "label": "Resolution Notes",
+   "no_copy": 1,
+   "permlevel": 2
+  },
+  {
+   "depends_on": "eval:[\"Unrepairable\",\"Unserviceable\"].includes(doc.workflow_state) || doc.not_fixed_reason",
+   "fieldname": "not_fixed_reason",
+   "fieldtype": "Select",
+   "label": "Not Fixed Reason",
+   "no_copy": 1,
+   "options": "\nParts Not Available\nNot Economical\nDamaged Beyond Repair\nCustomer Declined\nOther",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "billing_erp_tab",
+   "fieldtype": "Tab Break",
+   "label": "Billing"
+  },
+  {
+   "fieldname": "billing_section",
+   "fieldtype": "Section Break",
+   "label": "Charges"
+  },
+  {
+   "fieldname": "front_desk_charge",
+   "fieldtype": "Currency",
+   "label": "Front Desk Charge",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_charge",
+   "fieldtype": "Currency",
+   "label": "Service Charge",
+   "permlevel": 1,
+   "read_only": 0
+  },
+  {
+   "fieldname": "parts_total",
+   "fieldtype": "Currency",
+   "label": "Parts Total",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Amount",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "billing_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "device_description",
+   "fieldtype": "Small Text",
+   "label": "Device Description",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.material_request || doc.delivery_note || doc.delivery_trip || doc.shipment || doc.sales_invoice",
+   "fieldname": "erp_links_section",
+   "fieldtype": "Section Break",
+   "label": "Linked Documents"
+  },
+  {
+   "fieldname": "material_request",
+   "fieldtype": "Link",
+   "label": "Material Request",
+   "no_copy": 1,
+   "options": "Material Request",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "label": "Delivery Note",
+   "no_copy": 1,
+   "options": "Delivery Note",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "delivery_trip",
+   "fieldtype": "Link",
+   "label": "Delivery Trip",
+   "no_copy": 1,
+   "options": "Delivery Trip",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "shipment",
+   "fieldtype": "Link",
+   "label": "Shipment",
+   "no_copy": 1,
+   "options": "Shipment",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "no_copy": 1,
+   "options": "Sales Invoice",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "erp_links_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "delivered_at",
+   "fieldtype": "Datetime",
+   "label": "Delivered At",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "followup_date",
+   "fieldtype": "Date",
+   "label": "Follow-Up Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "followup_completed",
+   "fieldtype": "Check",
+   "label": "Follow-Up Completed",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Link",
+   "label": "Workflow State",
+   "no_copy": 1,
+   "options": "Workflow State",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nOpen\nIn Repair\nRepaired\nIn Servicing\nServiced\nUnrepairable\nUnserviceable\nReady to Bill\nWaiting For Delivery\nSent for Delivery\nDelivered\nClosed\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "history_tab",
+   "fieldtype": "Tab Break",
+   "label": "History & Logs"
+  },
+  {
+   "fieldname": "work_logs_section",
+   "fieldtype": "Section Break",
+   "label": "Work Logs"
+  },
+  {
+   "fieldname": "work_logs",
+   "fieldtype": "Table",
+   "label": "Work Logs",
+   "no_copy": 1,
+   "options": "Overhaul Work Log",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.release_logs && doc.release_logs.length > 0",
+   "fieldname": "release_logs_section",
+   "fieldtype": "Section Break",
+   "label": "Release Logs"
+  },
+  {
+   "fieldname": "release_logs",
+   "fieldtype": "Table",
+   "label": "Release Logs",
+   "no_copy": 1,
+   "options": "Overhaul Release Log",
+   "permlevel": 2,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 0,
+ "links": [
+  {
+   "group": "Stock",
+   "link_doctype": "Material Request",
+   "link_fieldname": "overhaul_order"
+  },
+  {
+   "group": "Stock",
+   "link_doctype": "Stock Entry",
+   "link_fieldname": "overhaul_order"
+  },
+  {
+   "group": "Delivery",
+   "link_doctype": "Delivery Note",
+   "link_fieldname": "overhaul_order"
+  },
+  {
+   "group": "Accounts",
+   "link_doctype": "Sales Invoice",
+   "link_fieldname": "overhaul_order"
+  }
+ ],
+ "modified": "2026-12-13 16:00:00.000000",
+ "module": "Overhaul",
+ "name": "Overhaul Order",
+ "naming_rule": "By script",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Maintenance User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Stock User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Delivery User",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Maintenance Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Customer"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Maintenance Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Sales User",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 2,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 2,
+   "read": 1,
+   "role": "Maintenance Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 2,
+   "read": 1,
+   "role": "Maintenance User",
+   "write": 1
+  },
+  {
+   "permlevel": 2,
+   "read": 1,
+   "role": "Sales User"
+  }
+ ],
+ "search_fields": "order_id,batch_order_id,customer_name,serial_no,brand,device_type,device_description",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "order_id",
+ "track_changes": 1
+}

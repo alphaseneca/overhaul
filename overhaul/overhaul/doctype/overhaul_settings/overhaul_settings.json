@@ -1,0 +1,212 @@
+{
+ "creation": "2026-07-03 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "general_stock_tab",
+  "general_section",
+  "front_desk_charge",
+  "front_desk_charge_item",
+  "parts_price_list",
+  "order_id_prefix",
+  "max_batch_units",
+  "stock_section",
+  "in_house_parts_warehouse",
+  "on_site_parts_warehouse",
+  "followup_tab",
+  "followup_section",
+  "enable_followup",
+  "followup_days",
+  "followup_column_break",
+  "followup_role",
+  "followup_note",
+  "commission_tab",
+  "commission_section",
+  "enable_commission",
+  "commission_salary_component",
+  "commission_column_break",
+  "commission_trigger_state",
+  "notifications_tab",
+  "notifications_section",
+  "enable_push_notifications"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_stock_tab",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
+  {
+   "fieldname": "general_section",
+   "fieldtype": "Section Break",
+   "label": "Charges"
+  },
+  {
+   "default": "0",
+   "fieldname": "front_desk_charge",
+   "fieldtype": "Currency",
+   "label": "Front Desk Charge"
+  },
+  {
+   "fieldname": "front_desk_charge_item",
+   "fieldtype": "Link",
+   "label": "Front Desk Charge Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "parts_price_list",
+   "fieldtype": "Link",
+   "label": "Parts Price List",
+   "options": "Price List"
+  },
+  {
+   "default": "OH",
+   "fieldname": "order_id_prefix",
+   "fieldtype": "Data",
+   "label": "Order ID Prefix"
+  },
+  {
+   "default": "15",
+   "fieldname": "max_batch_units",
+   "fieldtype": "Int",
+   "label": "Maximum Units per Batch"
+  },
+  {
+   "fieldname": "stock_section",
+   "fieldtype": "Section Break",
+   "label": "Parts Warehouses"
+  },
+  {
+   "fieldname": "in_house_parts_warehouse",
+   "fieldtype": "Link",
+   "label": "In-House Parts Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "on_site_parts_warehouse",
+   "fieldtype": "Link",
+   "label": "On-Site Parts Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "followup_tab",
+   "fieldtype": "Tab Break",
+   "label": "Follow-Up"
+  },
+  {
+   "fieldname": "followup_section",
+   "fieldtype": "Section Break",
+   "label": "Follow-Up after Delivery"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_followup",
+   "fieldtype": "Check",
+   "label": "Follow-Up After Delivery"
+  },
+  {
+   "default": "7",
+   "fieldname": "followup_days",
+   "fieldtype": "Int",
+   "label": "Follow-Up After (Days)"
+  },
+  {
+   "fieldname": "followup_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Maintenance Manager",
+   "fieldname": "followup_role",
+   "fieldtype": "Link",
+   "label": "Follow-Up Role",
+   "options": "Role"
+  },
+  {
+   "default": "Automated post-delivery customer satisfaction check. Verify repair durability and customer satisfaction.",
+   "fieldname": "followup_note",
+   "fieldtype": "Small Text",
+   "label": "Follow-Up Note"
+  },
+  {
+   "fieldname": "commission_tab",
+   "fieldtype": "Tab Break",
+   "label": "Commission"
+  },
+  {
+   "fieldname": "commission_section",
+   "fieldtype": "Section Break",
+   "label": "Technician Commission"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_commission",
+   "fieldtype": "Check",
+   "label": "Enable Technician Commission"
+  },
+  {
+   "fieldname": "commission_salary_component",
+   "description": "Empty: Service Commission, created with the first commission.",
+   "fieldtype": "Link",
+   "label": "Commission Salary Component",
+   "options": "Salary Component"
+  },
+  {
+   "fieldname": "commission_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Delivered",
+   "fieldname": "commission_trigger_state",
+   "fieldtype": "Select",
+   "label": "Book Commission On",
+   "options": "Delivered\nClosed"
+  },
+  {
+   "fieldname": "notifications_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notifications"
+  },
+  {
+   "fieldname": "notifications_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_push_notifications",
+   "fieldtype": "Check",
+   "label": "Send Push Notifications"
+  }
+ ],
+ "issingle": 1,
+ "modified": "2026-12-15 23:30:00.000000",
+ "module": "Overhaul",
+ "name": "Overhaul Settings",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Maintenance Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Maintenance User"
+  },
+  {
+   "read": 1,
+   "role": "Stock User"
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

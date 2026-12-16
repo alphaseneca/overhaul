@@ -1,0 +1,32 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% set s = summary %}
+<h3 class="mb-3">{{ _("Account Summary") }}</h3>
+<div class="row mb-4">
+	<div class="col-4"><div class="text-muted small">{{ _("Billed") }}</div><h4>{{ frappe.utils.fmt_money(s.billed, currency=s.currency) }}</h4></div>
+	<div class="col-4"><div class="text-muted small">{{ _("Paid") }}</div><h4>{{ frappe.utils.fmt_money(s.paid, currency=s.currency) }}</h4></div>
+	<div class="col-4"><div class="text-muted small">{{ _("Outstanding") }}</div><h4>{{ frappe.utils.fmt_money(s.outstanding, currency=s.currency) }}</h4></div>
+</div>
+{% if s.invoices %}
+<table class="table">
+	<thead><tr><th>{{ _("Invoice") }}</th><th>{{ _("Date") }}</th><th class="text-right">{{ _("Amount") }}</th><th class="text-right">{{ _("Outstanding") }}</th><th></th></tr></thead>
+	<tbody>
+	{% for inv in s.invoices %}
+	<tr>
+		<td>{{ inv.name | e }}</td>
+		<td>{{ frappe.format_date(inv.posting_date) | e }}</td>
+		<td class="text-right">{{ frappe.utils.fmt_money(inv.grand_total, currency=inv.currency) | e }}</td>
+		<td class="text-right">{{ frappe.utils.fmt_money(inv.outstanding_amount, currency=inv.currency) | e }}</td>
+		<td class="text-right"><button class="btn btn-default btn-xs" disabled title="{{ _('Coming soon') }}">{{ _("Download") }}</button></td>
+	</tr>
+	{% endfor %}
+	</tbody>
+</table>
+{% if s.outstanding %}
+<button class="btn btn-primary" disabled title="{{ _('Coming soon') }}">{{ _("Pay outstanding") }}</button>
+{% endif %}
+{% else %}
+<p class="text-muted">{{ _("No invoices yet.") }}</p>
+{% endif %}
+{% endblock %}

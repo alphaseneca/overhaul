@@ -1,0 +1,11 @@
+<svg width="118" height="118" viewBox="0 0 118 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tile: same geometry and blue as the ERPNext app icon, so Overhaul reads as
+       part of the Frappe family on the apps screen. -->
+  <path d="M0 20C0 8.9543 8.9543 0 20 0H97.03C108.076 0 117.03 8.9543 117.03 20V97.03C117.03 108.076 108.076 117.03 97.03 117.03H20C8.9543 117.03 0 108.076 0 97.03V20Z" fill="#067EFB"/>
+  <!-- Flat white hex-nut ring: mechanical, legible down to 24px, no strokes. -->
+  <path fill-rule="evenodd" clip-rule="evenodd" fill="white"
+        d="M92.5 58.5 L75.5 87.94 L41.5 87.94 L24.5 58.5 L41.5 29.06 L75.5 29.06 Z
+           M75.5 58.5 L67 73.22 L50 73.22 L41.5 58.5 L50 43.78 L67 43.78 Z"/>
+  <!-- The one accent: Overhaul orange, so the tile is distinguishable at a glance. -->
+  <circle cx="58.5" cy="58.5" r="8" fill="#FF6B35"/>
+</svg>

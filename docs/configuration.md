@@ -1,0 +1,197 @@
+# Configuration
+
+Everything below is set in the desk; nothing requires a code change.
+
+## Overhaul Settings
+
+| Field | Purpose |
+|---|---|
+| Front Desk Charge | Fixed charge added to every new order, billed on its own invoice line. |
+| Front Desk Charge Item | Non-stock item used for that invoice line. |
+| Parts Price List | Rates for parts used on orders (`Overhaul Parts` by default). Kept separate from the retail price list used in POS; a part without a price here is billed at zero and flagged. |
+| Order ID Prefix | Prefix of the Order IDs given to customers, `OH` by default (`OH2611220001`). |
+| Maximum Units per Batch | Most units one batch can hold. Default 15 (`0x1`..`0xF`). |
+| In-House Parts Warehouse | Workshop store, used for In-House parts. |
+| On-Site Parts Warehouse | Field vehicle stock, used for On-Site parts. |
+| Post-Delivery Follow-Up | Days after delivery, the role that gets the call task, and the note template. |
+| Commission | Enable/disable, salary component (empty: Service Commission, created with the first commission), and whether it is paid on Delivered or Closed. |
+| Send Push Notifications | Push to phones when Frappe's push relay is enabled. |
+
+## Catalogue
+
+1. **Devices** are ERPNext **Item Groups** ticked *Serviceable Device*. Groups
+   are categories; leaf groups are devices. Each leaf device picks a **Repair
+   Billing Item** (`overhaul_repair_item`) and **Service Billing Item**
+   (`overhaul_service_item`), whose `standard_rate` provides the default charge.
+   A group created under a device category is ticked automatically. Parts and
+   other stock groups stay unticked and never appear as devices.
+2. **Brands** are ERPNext's own Brand list (Stock > Brand), shared with Items.
+   A brand needs no Item: Sales User and Maintenance Manager add a new one
+   straight from the order's Brand field.
+
+Serialised items of a device group are registered as **Overhaul Customer
+Devices** when sold. Follow-up interval and action are set on the Item Group.
+
+## Pricing
+
+An order's total is:
+
+| Part | Source | Who sees it |
+|---|---|---|
+| Front desk charge | Overhaul Settings, frozen when the order is created | Everyone |
+| Service charge | The device's Repair or Service Billing Item rate (editable by front desk/managers) | Everyone |
+| Parts | Quantity x rate from the parts price list, frozen when added | Managers, front desk, accounts |
+
+Technician commission is a percentage of the service charge only, and needs
+HRMS. The percentages (direct and assisted) are set on the technician's **Designation**
+(e.g. Electronics Technicians and Mechanical Technicians), so changing a designation's percentage
+changes the commission on orders accepted after it without colliding with other departments.
+Commission is added to payroll as **Additional Salary** when the order reaches the state chosen in
+Overhaul Settings.
+
+## Technicians
+
+Overhaul uses standard ERPNext **Employee Group**, **Designation**, and **Employee Grade** with zero custom fields on Employee:
+
+- **Service Mode Groups**: Assign the employee to `In-House Technicians`, `On-Site Technicians`, or both in **Employee Group**. A technician can only accept and see open jobs matching their assigned group. Technicians not assigned to any group cannot accept jobs.
+- **Commission Rates**: The employee's **Designation** (e.g. Electronics Technician II, Mechanical Technician II) sets the direct and assisted commission percentages (`overhaul_accepted_technician_commission_percent` and `overhaul_assistant_technician_commission_percent`). Designation is mandatory to accept orders.
+- **Seniority**: the employee's **Employee Grade** (HRMS) is the company-wide seniority ladder and has nothing to do with commission. Overhaul creates no grades or designations; the organisation keeps its own.
+- **Role**: Assign the standard **Maintenance User** role.
+
+## Notifications
+
+Every message about an order is an ordinary Frappe **Notification** (document
+type Overhaul Order), created when Overhaul is installed. They belong to the
+site from then on: change the wording, recipients or conditions in
+**Notification**, or untick **Enabled**. Updates of Overhaul never overwrite
+them; a deleted one is created again on the next migrate.
+
+Desk bell messages, enabled from the start:
+
+A recipient role must be able to read Overhaul Orders; the bell shows the order's details.
+
+Maintenance Manager and Sales User get every stage, so the workshop and the
+front desk can follow each order.
+
+| Notification | Sent when the order is | To |
+|---|---|---|
+| Overhaul Order Queued | Open (new, or released by a technician, with the reason) | Maintenance Manager, Sales User |
+| Overhaul Order Accepted | In Repair / In Servicing | Maintenance Manager, Sales User |
+| Overhaul Order Work Completed | Repaired / Serviced | Maintenance Manager, Sales User |
+| Overhaul Order Ready to Bill | Ready to Bill | Maintenance Manager, Sales User |
+| Overhaul Order Ready for Delivery | Waiting For Delivery | Maintenance Manager, Sales User, Stock User, Delivery User |
+| Overhaul Order Out for Delivery | Sent for Delivery | Maintenance Manager, Sales User |
+| Overhaul Order Delivered | Delivered | Maintenance Manager, Sales User |
+| Overhaul Order Closed | Closed | Maintenance Manager, Sales User |
+| Overhaul Order Cancelled | Cancelled | Maintenance Manager, Sales User, and the order's assignees |
+
+A technician who accepts an order is assigned to it with Frappe's **Assign
+To**, and so is an assistant technician (through the Employee's **User ID**).
+The order is then in their **ToDo** list. Release removes the assignment;
+Closed and Cancelled close it. Tick **Send To All Assignees** on a Notification
+to reach them.
+
+Messages to the order's customer, by SMS to the order's **Customer Mobile** and
+by email to its **Customer Email**. Both are read from the customer's primary
+Contact each time the order is saved, so a number changed on the Contact is used
+from the next stage on. Each stage has one SMS and one email
+Notification, named "Overhaul Order Customer SMS - ..." and "Overhaul Order
+Customer Email - ...":
+
+| Stage | Sent when the order is |
+|---|---|
+| Received | Open |
+| Work Completed | Repaired / Serviced |
+| Out for Delivery | Sent for Delivery |
+| Closed | Closed |
+| Cancelled | Cancelled |
+
+The wording follows the order: repair or service, in-house or on-site, pickup
+and delivery. Messages end with the name of the **Default Company** from
+**Global Defaults** and, when set, that Company's **Phone No**. To change the
+wording, edit the Notification in the desk; updates never overwrite it.
+Customer messages are installed disabled: set up the channel first,
+then tick **Enabled** on the ones you want.
+
+- SMS: set up your provider in **SMS Settings** (gateway URL, message and
+  receiver parameters, any API key as a parameter or header), or install an
+  app that provides Frappe's `send_sms` hook. Sent messages appear in
+  **SMS Log**.
+- Email: add an **Email Account** with outgoing email enabled.
+
+A new job (an order that reaches Open) goes to every technician who can take
+it: users with the Maintenance User role whose Employee is in the matching
+**Employee Group** (In-House Technicians or On-Site Technicians). They get a
+desk bell and, when SMS Settings are set up, an SMS to the Employee's cell
+number. Failures appear in **Error Log**.
+
+## Phone push notifications
+
+Every Overhaul Order notification on a user's bell is also pushed to their
+phone when **Send Push Notifications** is ticked in Overhaul Settings and the
+relay is enabled:
+
+1. Make the site reachable over HTTPS (for example through a Cloudflare tunnel).
+2. In **Push Notification Settings**, enable the relay.
+3. Set `push_relay_server_url` in the site config if you run your own relay.
+4. Users enable notifications from their browser or the Frappe mobile app.
+
+## Print formats
+
+Overhaul installs these print formats for Overhaul Order. They are HTML print
+formats, the kind ERPNext uses for its own POS receipt, because Frappe's Print
+Format Editor cannot yet print on receipt rolls (it offers A4, A5, A3, Letter,
+Legal and Tabloid only). A business edits them in **Print Format** (the HTML and
+CSS fields); edits are kept when Overhaul is updated.
+
+| Print format | Paper | For |
+|---|---|---|
+| Overhaul Service Receipt | Receipt 80 mm | Given to the customer at intake: company name and phone, barcode of the order ID, order and device details, reported issue, front desk charge |
+| Overhaul Device Sticker | Label 60 × 40 mm | Stuck on the device: company name and phones, customer, device and brand, intake date and time, a Technical Support QR code with the company's contact card, barcode of the order ID |
+| Overhaul Service Receipt Raw | Receipt 80 mm (ESC/POS) | The same receipt as receipt printer commands |
+| Overhaul Device Sticker Raw | Label 60 × 40 mm (TSPL) | The same sticker as label printer commands |
+| Overhaul Device Sticker CPCL | Label 60 × 40 mm (CPCL) | The same sticker for Zebra CPCL printers |
+| Overhaul Device Sticker ZPL | Label 60 × 40 mm (ZPL) | The same sticker for Zebra ZPL printers |
+| Overhaul Device Sticker EPL | Label 60 × 40 mm (EPL) | The same sticker for EPL printers, without the QR code (Zebra's EPL guide offers QR only on Japanese printer models) |
+
+The Raw, CPCL, ZPL and EPL formats are installed only while Printer Integration is installed:
+it writes their printer commands and sends them to the printer.
+
+They print the default company (Global Defaults) themselves and use no Letter
+Head, so a Letter Head chosen in the print view has no effect on them. The
+page is as long as the content. To design a receipt in the Print Format Editor
+instead, create a new format there once it offers receipt sizes and make it the
+default in **Customize Form > Default Print Format**.
+
+The QR code on the device sticker is a contact card (vCard) that a phone saves
+as a contact. It holds only the default company's name and phone numbers (the
+Company's **Phone No.** and the **Phone** of its primary company Address), so the
+code stays coarse enough to scan at a glance. Change these on the Company and
+its Address; no print format edit is needed. The Raw format follows TSC's
+TSPL/TSPL2 programming manual; the CPCL, ZPL and EPL formats follow Zebra's
+programming guides for those languages. All lay out the label in dots at 203 dpi.
+
+## Website access for customers
+
+A customer files and follows orders on the website with an ordinary ERPNext
+website login:
+
+1. Make a **User** for the customer's person, with User Type **Website User** and
+   the standard **Customer** role.
+2. On the **Customer**, add that user in the **Portal Users** tab (ERPNext's own
+   table). Any customer type can be linked, and one Customer can have several users.
+   A user acts for one Customer: if several Customers list the same user, the one
+   that added it first is used.
+
+Only the Customer's Portal Users table gives access; a matching email address does
+not. A website user cannot create a Customer or change who is linked. Their
+**My Account** area then shows:
+
+| Page | Shows |
+|---|---|
+| Service Orders (`/service-orders`) | Their orders with status (Received, In Service, Ready, Delivered) and, once Ready to Bill, the cost breakdown |
+| Account Summary (`/account-summary`) | Billed, paid and outstanding totals with the invoices behind them |
+| New Service Request (`/repair-order/new`) | The request form (a Frappe Web Form; edit its wording under **Web Form**) |
+
+Technician names, internal notes and part costs before billing are never shown.
+Invoice download and online payment of the outstanding total are not available yet.
