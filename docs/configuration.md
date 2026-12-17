@@ -150,12 +150,9 @@ CSS fields); edits are kept when Overhaul is updated.
 | Overhaul Device Sticker | Label 60 × 40 mm | Stuck on the device: company name and phones, customer, device and brand, intake date and time, a Technical Support QR code with the company's contact card, barcode of the order ID |
 | Overhaul Service Receipt Raw | Receipt 80 mm (ESC/POS) | The same receipt as receipt printer commands |
 | Overhaul Device Sticker Raw | Label 60 × 40 mm (TSPL) | The same sticker as label printer commands |
-| Overhaul Device Sticker CPCL | Label 60 × 40 mm (CPCL) | The same sticker for Zebra CPCL printers |
-| Overhaul Device Sticker ZPL | Label 60 × 40 mm (ZPL) | The same sticker for Zebra ZPL printers |
-| Overhaul Device Sticker EPL | Label 60 × 40 mm (EPL) | The same sticker for EPL printers, without the QR code (Zebra's EPL guide offers QR only on Japanese printer models) |
 
-The Raw, CPCL, ZPL and EPL formats are installed only while Printer Integration is installed:
-it writes their printer commands and sends them to the printer.
+The Raw formats are installed only while Printer Integration is installed: it writes
+their printer commands and sends them to the printer.
 
 They print the default company (Global Defaults) themselves and use no Letter
 Head, so a Letter Head chosen in the print view has no effect on them. The
@@ -167,9 +164,8 @@ The QR code on the device sticker is a contact card (vCard) that a phone saves
 as a contact. It holds only the default company's name and phone numbers (the
 Company's **Phone No.** and the **Phone** of its primary company Address), so the
 code stays coarse enough to scan at a glance. Change these on the Company and
-its Address; no print format edit is needed. The Raw format follows TSC's
-TSPL/TSPL2 programming manual; the CPCL, ZPL and EPL formats follow Zebra's
-programming guides for those languages. All lay out the label in dots at 203 dpi.
+its Address; no print format edit is needed. The Raw sticker follows TSC's
+TSPL/TSPL2 programming manual and lays out the label in dots at 203 dpi.
 
 ## Website access for customers
 
