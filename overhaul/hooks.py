@@ -102,6 +102,7 @@ doc_events = {
 	},
 	"Item Group": {
 		"before_insert": "overhaul.overhaul.device_catalogue.inherit_device_flag",
+		"on_update": "overhaul.overhaul.device_catalogue.make_device_items",
 	},
 	"ToDo": {
 		"validate": "overhaul.overhaul.assignment.keep_technician_todo",

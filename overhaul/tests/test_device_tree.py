@@ -8,6 +8,7 @@ from overhaul.overhaul.queries import (
 	device_query,
 )
 from overhaul.tests.utils import (
+	TEST_DEVICE_CATEGORY,
 	OverhaulTestCase,
 	ensure_test_catalog,
 	make_customer,
@@ -132,3 +133,28 @@ class TestDeviceTree(OverhaulTestCase):
 		top = {c[0] for c in device_category_query("Item Group", "", "name", 0, 50, {})}
 		self.assertIn(CATEGORY, top)
 		self.assertNotIn(SUB, top)
+
+
+class TestDeviceItems(OverhaulTestCase):
+	def test_a_new_device_gets_its_repairing_and_servicing_items(self):
+		ensure_test_catalog()
+		name = "_Test Oven Items"
+		frappe.db.delete("Item", {"item_group": name})
+		frappe.db.delete("Item Group", name)
+		group = frappe.get_doc(
+			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": TEST_DEVICE_CATEGORY}
+		).insert()
+		self.assertEqual(group.overhaul_device, 1)
+		for field, suffix in (("overhaul_repair_item", "Repairing"), ("overhaul_service_item", "Servicing")):
+			item = frappe.db.get_value("Item Group", name, field)
+			self.assertEqual(
+				frappe.db.get_value("Item", item, ["item_name", "item_group", "is_stock_item"]),
+				(f"{name} - {suffix}", name, 0),
+			)
+		# Saving again links the same Items; a chosen Item is never replaced.
+		before = frappe.db.get_value("Item Group", name, ["overhaul_repair_item", "overhaul_service_item"])
+		frappe.get_doc("Item Group", name).save()
+		self.assertEqual(frappe.db.get_value("Item Group", name, ["overhaul_repair_item", "overhaul_service_item"]), before)
+		self.assertEqual(frappe.db.count("Item", {"item_group": name}), 2)
+		# A category gets no Items.
+		self.assertFalse(frappe.db.get_value("Item Group", TEST_DEVICE_CATEGORY, "overhaul_repair_item"))
