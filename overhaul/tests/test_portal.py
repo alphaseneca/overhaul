@@ -89,4 +89,3 @@ class TestMyAccountPages(OverhaulTestCase):
 
 		self.assertIn("My Devices", get_response_content("my-devices"))
 		self.assertIn("Outstanding", get_response_content("account-summary"))
-

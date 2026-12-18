@@ -75,7 +75,9 @@ class TestOrderPrintsAndPrefixes(OverhaulTestCase):
 		tspl = render(order.name, STICKER)
 		self.assertTrue(tspl.startswith("SIZE 60 mm,40 mm\nGAP 3 mm,0 mm\n"))
 		# The customer's name wraps onto two lines of the left lane.
-		self.assertRegex(tspl, r'TEXT 16,\d+,"\d",0,1,1,"_Test Overhaul"\nTEXT 16,\d+,"\d",0,1,1,"Customer"\n')
+		self.assertRegex(
+			tspl, r'TEXT 16,\d+,"\d",0,1,1,"_Test Overhaul"\nTEXT 16,\d+,"\d",0,1,1,"Customer"\n'
+		)
 		self.assertIn(f'"{TEST_DEVICE_TYPE}"', tspl)
 		self.assertIn(f'"{BRAND}"', tspl)
 		self.assertRegex(tspl, rf'BARCODE \d+,228,"128",48,0,0,3,6,"{order.order_id}"')
