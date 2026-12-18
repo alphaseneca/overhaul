@@ -154,7 +154,9 @@ class TestDeviceItems(OverhaulTestCase):
 		# Saving again links the same Items; a chosen Item is never replaced.
 		before = frappe.db.get_value("Item Group", name, ["overhaul_repair_item", "overhaul_service_item"])
 		frappe.get_doc("Item Group", name).save()
-		self.assertEqual(frappe.db.get_value("Item Group", name, ["overhaul_repair_item", "overhaul_service_item"]), before)
+		self.assertEqual(
+			frappe.db.get_value("Item Group", name, ["overhaul_repair_item", "overhaul_service_item"]), before
+		)
 		self.assertEqual(frappe.db.count("Item", {"item_group": name}), 2)
 		# A category gets no Items.
 		self.assertFalse(frappe.db.get_value("Item Group", TEST_DEVICE_CATEGORY, "overhaul_repair_item"))
