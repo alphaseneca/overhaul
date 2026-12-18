@@ -123,7 +123,7 @@ class TestRBAC(PersonaTestCase):
 		self.assertIn(1, meta.get_permlevel_access("read", user=self.manager))
 		for fieldname in (
 			"front_desk_charge",
-			"service_charge",
+			"labour_charge",
 			"accepted_technician_commission",
 			"assistant_technician_commission",
 		):
@@ -153,20 +153,20 @@ class TestRBAC(PersonaTestCase):
 		frappe.set_user(tech_user)
 		try:
 			# Charges and part rates are at permission level 1: Frappe puts back the saved values.
-			charges = (order.service_charge, order.front_desk_charge, order.items[0].rate)
+			charges = (order.labour_charge, order.front_desk_charge, order.items[0].rate)
 			doc = frappe.get_doc("Overhaul Order", order.name)
-			doc.service_charge, doc.front_desk_charge, doc.items[0].rate = 500000, 99999, 1
+			doc.labour_charge, doc.front_desk_charge, doc.items[0].rate = 500000, 99999, 1
 			doc.save()
 			doc.reload()
-			self.assertEqual((doc.service_charge, doc.front_desk_charge, doc.items[0].rate), charges)
+			self.assertEqual((doc.labour_charge, doc.front_desk_charge, doc.items[0].rate), charges)
 
 			# The desk sends a Maintenance User no level 1 fields; saving the form still works.
 			doc = frappe.get_doc("Overhaul Order", order.name)
-			doc.service_charge = doc.front_desk_charge = doc.items[0].rate = None
+			doc.labour_charge = doc.front_desk_charge = doc.items[0].rate = None
 			doc.diagnosis_notes = "Compressor relay faulty"
 			doc.save()
 			doc.reload()
-			self.assertEqual((doc.service_charge, doc.front_desk_charge, doc.items[0].rate), charges)
+			self.assertEqual((doc.labour_charge, doc.front_desk_charge, doc.items[0].rate), charges)
 
 			for mutator in (
 				lambda d: setattr(d, "accepted_technician", assist_emp),
@@ -323,7 +323,7 @@ class TestRBAC(PersonaTestCase):
 		add_permission("Overhaul Order", "Auditor", 1)
 		frappe.set_user(user)
 		try:
-			self.assertIn("service_charge", get_device_charge(TEST_DEVICE_TYPE))
+			self.assertIn("labour_charge", get_device_charge(TEST_DEVICE_TYPE))
 		finally:
 			frappe.set_user("Administrator")
 
@@ -479,18 +479,18 @@ class TestRBAC(PersonaTestCase):
 		victim = make_customer("_Test Victim Co")
 		frappe.set_user(website_user)
 		try:
-			# Portal user cannot pre-set delivery/followup/shipping fields or forge service_charge.
+			# Portal user cannot pre-set delivery/followup/shipping fields or forge labour_charge.
 			order = frappe.get_doc(
 				{
 					"doctype": "Overhaul Order",
 					"customer": victim,
-					"device_type": TEST_DEVICE_TYPE,
+					"device": TEST_DEVICE_TYPE,
 					"order_type": "Repair",
 					"service_mode": "In-House",
 					"delivery_to_customer": 1,
 					"issue_description": "Does not power on",
 					"intake_date": frappe.utils.nowdate(),
-					"service_charge": 0.01,
+					"labour_charge": 0.01,
 					"delivered_at": "2026-01-01 00:00:00",
 					"followup_completed": 1,
 					"followup_date": "2026-01-08",
@@ -499,7 +499,7 @@ class TestRBAC(PersonaTestCase):
 				}
 			).insert(ignore_permissions=True, ignore_links=True)
 			self.assertEqual((order.customer, order.intake_source), (website_cust, "Website"))
-			self.assertEqual(order.service_charge, TEST_SERVICE_CHARGE)
+			self.assertEqual(order.labour_charge, TEST_SERVICE_CHARGE)
 			self.assertIsNone(order.delivered_at)
 			self.assertEqual(order.followup_completed, 0)
 			self.assertIsNone(order.followup_date)

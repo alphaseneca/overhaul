@@ -10,7 +10,7 @@ BATCH_UNIT_FLAG = "overhaul_batch_unit"
 DEVICE_FIELDS = (
 	"customer_device",
 	"device_category",
-	"device_type",
+	"device",
 	"order_type",
 	"brand",
 	"model",
@@ -99,7 +99,7 @@ def _new_unit(header, device, batch_order_id, unit_number, total_units):
 
 def take_first_unit(order):
 	"""Batch intake from the order form: the first row is this order, unit 0x1."""
-	units = [row for row in order.get("batch_units") or [] if row.device_type]
+	units = [row for row in order.get("batch_units") or [] if row.device]
 	if len(units) < 2:
 		frappe.throw(_("Add at least two units to a batch."))
 	if len(units) > max_units():
@@ -108,7 +108,7 @@ def take_first_unit(order):
 	for field in (
 		"customer_device",
 		"device_category",
-		"device_type",
+		"device",
 		"order_type",
 		"brand",
 		"model",
@@ -147,8 +147,8 @@ def add_device_to_batch(batch_order_id: str, device: dict | str | None = None) -
 			frappe.throw(_("Invalid device payload."), frappe.ValidationError)
 	if not isinstance(device, dict):
 		frappe.throw(_("Device payload must be a JSON object."), frappe.ValidationError)
-	if not device.get("device_type") or not isinstance(device.get("device_type"), str):
-		frappe.throw(_("Device Type is required."), frappe.ValidationError)
+	if not device.get("device") or not isinstance(device.get("device"), str):
+		frappe.throw(_("Device is required."), frappe.ValidationError)
 	existing = get_batch_orders(batch_order_id, ptype="write", for_update=True)
 	next_index = max((_parse_unit_index(order.unit_number) for order in existing), default=0) + 1
 	total = len(existing) + 1
@@ -184,7 +184,7 @@ def get_batch_units(batch_order_id: str) -> list:
 			"unit_number",
 			"total_units",
 			"customer_name",
-			"device_type",
+			"device",
 			"serial_no",
 			"workflow_state",
 			"sales_invoice",

@@ -4,7 +4,7 @@ from overhaul.overhaul.batch_intake import get_batch_units
 from overhaul.overhaul.order_id import generate_order_id
 from overhaul.tests.utils import OverhaulTestCase, company, make_customer, make_order
 
-DEVICE = {"device_type": "_Test Device Type"}
+DEVICE = {"device": "_Test Device Type"}
 
 
 class TestOrderPrintsAndPrefixes(OverhaulTestCase):
@@ -97,17 +97,17 @@ class TestOrderPrintsAndPrefixes(OverhaulTestCase):
 		self.assertNotIn("ql-editor", html)
 
 		if "printer_integration" not in frappe.get_installed_apps():
-			self.assertFalse(frappe.db.exists("Print Format", "Overhaul Service Receipt Raw"))
+			self.assertFalse(frappe.db.exists("Print Format", "Overhaul Service Receipt ESC POS"))
 			return
 
-		raw_pf = frappe.get_doc("Print Format", "Overhaul Service Receipt Raw")
+		raw_pf = frappe.get_doc("Print Format", "Overhaul Service Receipt ESC POS")
 		self.assertEqual(raw_pf.raw_printing, 1)
 		self.assertEqual(raw_pf.doc_type, "Overhaul Order")
 
 		raw = get_rendered_raw_commands(
 			doc="Overhaul Order",
 			name=order.name,
-			print_format="Overhaul Service Receipt Raw",
+			print_format="Overhaul Service Receipt ESC POS",
 		)["raw_commands"]
 		self.assertTrue(raw.startswith("\x1b@"))
 		self.assertIn(f"\x1dkI{chr(len(order.order_id) + 2)}{{B{order.order_id}", raw)
@@ -117,13 +117,13 @@ class TestOrderPrintsAndPrefixes(OverhaulTestCase):
 		self.assertNotIn("\x1b[31m", raw)
 		self.assertTrue(raw.endswith("\x1dV\x42\x00"))
 
-		sticker_raw_pf = frappe.get_doc("Print Format", "Overhaul Device Sticker Raw")
+		sticker_raw_pf = frappe.get_doc("Print Format", "Overhaul Device Sticker TSPL")
 		self.assertEqual(sticker_raw_pf.raw_printing, 1)
 		self.assertEqual(sticker_raw_pf.doc_type, "Overhaul Order")
 		sticker_tspl = get_rendered_raw_commands(
 			doc="Overhaul Order",
 			name=order.name,
-			print_format="Overhaul Device Sticker Raw",
+			print_format="Overhaul Device Sticker TSPL",
 		)["raw_commands"]
 		self.assertIn("SIZE 60 mm,40 mm\r\nGAP 3 mm,0 mm\r\n", sticker_tspl)
 		self.assertRegex(sticker_tspl, rf'BARCODE \d+,228,"128",48,0,0,3,6,"{order.order_id}"')

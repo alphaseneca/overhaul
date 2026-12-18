@@ -45,8 +45,7 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 					"doctype": "Item Group",
 					"item_group_name": DEVICE_GROUP,
 					"parent_item_group": "All Item Groups",
-					"is_overhaul_device": 1,
-					"overhaul_default_service_mode": "On-Site",
+					"overhaul_device": 1,
 					"overhaul_service_item": SERVICE_ITEM,
 					"overhaul_followup_days": 180,
 					"overhaul_followup_action": "Both",
@@ -259,7 +258,7 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 			{
 				"doctype": "Overhaul Customer Device",
 				"customer": self.customer,
-				"device_type": DEVICE_GROUP,
+				"device": DEVICE_GROUP,
 				"item_code": DEVICE_ITEM,
 				"serial_number": "_TEST-AC-002",
 				"next_followup_date": add_days(nowdate(), -1),
@@ -270,7 +269,7 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 			{
 				"doctype": "Overhaul Customer Device",
 				"customer": self.customer,
-				"device_type": DEVICE_GROUP,
+				"device": DEVICE_GROUP,
 				"item_code": DEVICE_ITEM,
 				"serial_number": "_TEST-AC-002B",
 				"next_followup_date": add_days(nowdate(), -1),
@@ -314,7 +313,7 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 			{
 				"doctype": "Overhaul Customer Device",
 				"customer": self.customer,
-				"device_type": DEVICE_GROUP,
+				"device": DEVICE_GROUP,
 				"item_code": DEVICE_ITEM,
 				"serial_number": "_TEST-AC-003",
 				"followup_status": "Followed Up",

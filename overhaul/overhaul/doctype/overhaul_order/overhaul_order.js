@@ -49,7 +49,7 @@ frappe.ui.form.on("Overhaul Order", {
 			[
 				"brand",
 				"device_category",
-				"device_type",
+				"device",
 				"serial_number",
 				"model_name",
 				"reported_issue",
@@ -60,7 +60,7 @@ frappe.ui.form.on("Overhaul Order", {
 				const updates = [];
 				if (r.device_category)
 					updates.push(frm.set_value("device_category", r.device_category));
-				if (r.device_type) updates.push(frm.set_value("device_type", r.device_type));
+				if (r.device) updates.push(frm.set_value("device", r.device));
 				if (r.brand) updates.push(frm.set_value("brand", r.brand));
 				if (r.model_name) updates.push(frm.set_value("model", r.model_name));
 				if (r.serial_number && !frm.doc.serial_no)
@@ -74,16 +74,16 @@ frappe.ui.form.on("Overhaul Order", {
 		);
 	},
 
-	device_type(frm) {
-		if (!frm.doc.device_type) return;
+	device(frm) {
+		if (!frm.doc.device) return;
 		if (!frm.doc.device_description) {
-			frm.set_value("device_description", frm.doc.device_type);
+			frm.set_value("device_description", frm.doc.device);
 		}
-		overhaul.order_ui.update_service_charge(frm);
+		overhaul.order_ui.update_labour_charge(frm);
 		if (!frm.doc.device_category) {
 			frappe.call({
 				method: "overhaul.overhaul.queries.get_device_category_ancestry",
-				args: { device_type: frm.doc.device_type },
+				args: { device: frm.doc.device },
 				callback(res) {
 					if (res && res.message && res.message.device_category) {
 						frm._syncing_device_category = true;
@@ -99,7 +99,7 @@ frappe.ui.form.on("Overhaul Order", {
 	},
 
 	order_type(frm) {
-		overhaul.order_ui.update_service_charge(frm);
+		overhaul.order_ui.update_labour_charge(frm);
 	},
 
 	service_mode(frm) {
@@ -141,8 +141,8 @@ frappe.ui.form.on("Overhaul Order", {
 
 	device_category(frm) {
 		if (frm._syncing_device_category) return;
-		overhaul.order_ui.sync_device_mismatch(frm.doc.device_category, frm.doc.device_type, () =>
-			frm.set_value("device_type", null)
+		overhaul.order_ui.sync_device_mismatch(frm.doc.device_category, frm.doc.device, () =>
+			frm.set_value("device", null)
 		);
 	},
 
@@ -205,7 +205,7 @@ frappe.ui.form.on("Overhaul Batch Unit", {
 			[
 				"brand",
 				"device_category",
-				"device_type",
+				"device",
 				"serial_number",
 				"model_name",
 				"reported_issue",
@@ -218,8 +218,8 @@ frappe.ui.form.on("Overhaul Batch Unit", {
 					updates.push(
 						frappe.model.set_value(cdt, cdn, "device_category", r.device_category)
 					);
-				if (r.device_type)
-					updates.push(frappe.model.set_value(cdt, cdn, "device_type", r.device_type));
+				if (r.device)
+					updates.push(frappe.model.set_value(cdt, cdn, "device", r.device));
 				if (r.brand) updates.push(frappe.model.set_value(cdt, cdn, "brand", r.brand));
 				if (r.model_name)
 					updates.push(frappe.model.set_value(cdt, cdn, "model", r.model_name));
@@ -236,12 +236,12 @@ frappe.ui.form.on("Overhaul Batch Unit", {
 		);
 	},
 
-	device_type(frm, cdt, cdn) {
+	device(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
-		if (row.device_type && !row.device_category) {
+		if (row.device && !row.device_category) {
 			frappe.call({
 				method: "overhaul.overhaul.queries.get_device_category_ancestry",
-				args: { device_type: row.device_type },
+				args: { device: row.device },
 				callback(res) {
 					if (res && res.message && res.message.device_category) {
 						row.__syncing_device_category = true;
@@ -264,8 +264,8 @@ frappe.ui.form.on("Overhaul Batch Unit", {
 	device_category(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		if (row.__syncing_device_category) return;
-		overhaul.order_ui.sync_device_mismatch(row.device_category, row.device_type, () =>
-			frappe.model.set_value(cdt, cdn, "device_type", null)
+		overhaul.order_ui.sync_device_mismatch(row.device_category, row.device, () =>
+			frappe.model.set_value(cdt, cdn, "device", null)
 		);
 	},
 });

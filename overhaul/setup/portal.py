@@ -13,7 +13,7 @@ WEB_FORM_FIELDS = [
 		"options": "Brand",
 	},
 	{
-		"fieldname": "device_type",
+		"fieldname": "device",
 		"fieldtype": "Link",
 		"label": "Device",
 		"options": "Item Group",
@@ -68,7 +68,7 @@ const overhaul_setup_form = () => {
 		true
 	);
 	// Only serviceable device groups, never parts or other stock groups.
-	overhaul_options("device_type", "Item Group", "overhaul.overhaul.queries.device_query", {});
+	overhaul_options("device", "Item Group", "overhaul.overhaul.queries.device_query", {});
 };
 
 // The script may run after the form has loaded, when after_load has already fired.

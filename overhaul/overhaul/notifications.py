@@ -67,7 +67,7 @@ def announce_new_job(order_name: str) -> None:
 
 
 def _new_job_message(order):
-	device = order.device_description or order.device_type or _("Device")
+	device = order.device_description or order.device or _("Device")
 	order_type = order.order_type or _("Repair")
 	mode = order.service_mode or "In-House"
 	subject = _("{0}: {1} ({2}) - {3}").format(order.name, order_type, mode, device)

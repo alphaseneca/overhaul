@@ -21,7 +21,7 @@ from overhaul.tests.utils import (
 	transition,
 )
 
-DEVICE = {"device_type": TEST_DEVICE_TYPE}
+DEVICE = {"device": TEST_DEVICE_TYPE}
 
 
 def make_batch(devices, customer=None):
@@ -108,7 +108,7 @@ class TestBatchAndBilling(OverhaulTestCase):
 		order.append("items", {"stock_action": "Request Material", "item_code": PART_ITEM, "qty": 2})
 		order.save()
 		self.assertEqual(
-			(order.front_desk_charge, order.service_charge, order.parts_total, order.total_amount),
+			(order.front_desk_charge, order.labour_charge, order.parts_total, order.total_amount),
 			(200, TEST_SERVICE_CHARGE, 2 * PART_RATE, 200 + TEST_SERVICE_CHARGE + 2 * PART_RATE),
 		)
 
@@ -340,7 +340,7 @@ class TestNotFixed(OverhaulTestCase):
 			frappe.set_user("Administrator")
 		return frappe.get_doc("Overhaul Order", order.name)
 
-	def test_technician_marks_a_repair_unrepairable_and_it_is_billed_without_service_charge(self):
+	def test_technician_marks_a_repair_unrepairable_and_it_is_billed_without_labour_charge(self):
 		order = make_order()
 		order.append("items", {"stock_action": "Request Material", "item_code": PART_ITEM, "qty": 1})
 		order.save()
@@ -365,12 +365,12 @@ class TestNotFixed(OverhaulTestCase):
 		self.assertEqual(order.workflow_state, "Unrepairable")
 		self.assertEqual(order.not_fixed_reason, "Not Economical")
 		self.assertTrue(all(row.ended_at for row in order.work_logs))
-		self.assertEqual((order.service_charge, order.accepted_technician_commission), (0, 0))
+		self.assertEqual((order.labour_charge, order.accepted_technician_commission), (0, 0))
 		self.assertEqual(order.accepted_technician, self.tech_emp)
 
 		order = transition(order, "Proceed to Billing", self.tech)
 		self.assertEqual(order.workflow_state, "Ready to Bill")
-		self.assertEqual(order.service_charge, 0)
+		self.assertEqual(order.labour_charge, 0)
 		invoice = frappe.get_doc("Sales Invoice", create_sales_invoice(order.name))
 		self.assertEqual([row.rate for row in invoice.items], [200, PART_RATE])
 		self.assertEqual(invoice.total, order.total_amount)

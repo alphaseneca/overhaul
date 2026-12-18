@@ -45,28 +45,21 @@ def parts_item_query(doctype: str, txt: str, searchfield: str, start: int, page_
 
 def _device_groups():
 	group = frappe.qb.DocType("Item Group")
-	return group, frappe.qb.from_(group).where(group.is_overhaul_device == 1)
+	return group, frappe.qb.from_(group).where(group.overhaul_device == 1)
 
 
 @frappe.whitelist(methods=["GET", "POST"])
 @frappe.validate_and_sanitize_search_inputs
 def device_category_query(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
-	"""Device categories: Item Groups ticked "Serviceable Device" that hold other groups.
-
-	With `parent_category`, that category's sub-categories; with `top_level_only`,
-	the categories whose parent is outside the device catalogue.
-	"""
+	"""Device categories: top-level Item Groups ticked "Repair and Service Device" that hold
+	other groups (their parent is outside the device catalogue)."""
 	_require_order_or_device_read()
-	filters = frappe._dict(filters or {})
 	group, query = _device_groups()
-	query = query.select(group.name, group.parent_item_group).where(group.is_group == 1)
-
-	if filters.parent_category:
-		query = query.where(group.parent_item_group == filters.parent_category)
-	elif filters.top_level_only:
-		devices = frappe.qb.DocType("Item Group").as_("devices")
-		flagged = frappe.qb.from_(devices).select(devices.name).where(devices.is_overhaul_device == 1)
-		query = query.where(group.parent_item_group.notin(flagged))
+	devices = frappe.qb.DocType("Item Group").as_("devices")
+	flagged = frappe.qb.from_(devices).select(devices.name).where(devices.overhaul_device == 1)
+	query = query.select(group.name, group.parent_item_group).where(
+		(group.is_group == 1) & group.parent_item_group.notin(flagged)
+	)
 	if txt:
 		query = query.where(group.name.like(_like(txt)))
 
@@ -77,7 +70,7 @@ def device_category_query(doctype: str, txt: str, searchfield: str, start: int, 
 @frappe.whitelist(methods=["GET", "POST"])
 @frappe.validate_and_sanitize_search_inputs
 def device_query(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
-	"""Devices: leaf Item Groups ticked "Serviceable Device", optionally under a category."""
+	"""Devices: leaf Item Groups ticked "Repair and Service Device", optionally under a category."""
 	_require_order_or_device_read()
 	filters = frappe._dict(filters or {})
 	group, query = _device_groups()
@@ -95,19 +88,19 @@ def device_query(doctype: str, txt: str, searchfield: str, start: int, page_len:
 	return query.orderby(group.name).limit(page_len).offset(start).run()
 
 
-def _get_device_category_ancestry(device_type: str) -> dict:
+def _get_device_category_ancestry(device: str) -> dict:
 	"""Return top-level device category and immediate sub-category without permission checks."""
-	if not device_type:
+	if not device:
 		return {}
 
-	curr = device_type
+	curr = device
 	visited = {curr}
 	ancestors = []
 	while curr:
 		parent = frappe.db.get_value("Item Group", curr, "parent_item_group")
 		if not parent or parent == "All Item Groups" or parent in visited:
 			break
-		if not frappe.db.get_value("Item Group", parent, "is_overhaul_device"):
+		if not frappe.db.get_value("Item Group", parent, "overhaul_device"):
 			break
 		visited.add(parent)
 		ancestors.append(parent)
@@ -126,7 +119,7 @@ def _get_device_category_ancestry(device_type: str) -> dict:
 
 
 @frappe.whitelist(methods=["GET", "POST"])
-def get_device_category_ancestry(device_type: str):
-	"""Returns the top-level device category and immediate sub-category for a given device_type."""
+def get_device_category_ancestry(device: str):
+	"""Returns the top-level device category and immediate sub-category for a given device."""
 	_require_order_or_device_read()
-	return _get_device_category_ancestry(device_type)
+	return _get_device_category_ancestry(device)

@@ -27,7 +27,7 @@
   "device_already_registered",
   "customer_device",
   "device_category",
-  "device_type",
+  "device",
   "brand",
   "model",
   "serial_no",
@@ -61,7 +61,7 @@
   "billing_erp_tab",
   "billing_section",
   "front_desk_charge",
-  "service_charge",
+  "labour_charge",
   "parts_total",
   "total_amount",
   "billing_column_break",
@@ -257,7 +257,7 @@
   },
   {
    "depends_on": "eval:!doc.is_batch",
-   "fieldname": "device_type",
+   "fieldname": "device",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Device",
@@ -500,9 +500,9 @@
    "read_only": 1
   },
   {
-   "fieldname": "service_charge",
+   "fieldname": "labour_charge",
    "fieldtype": "Currency",
-   "label": "Service Charge",
+   "label": "Labour Charge",
    "permlevel": 1,
    "read_only": 0
   },
@@ -773,7 +773,7 @@
    "role": "Sales User"
   }
  ],
- "search_fields": "order_id,batch_order_id,customer_name,serial_no,brand,device_type,device_description",
+ "search_fields": "order_id,batch_order_id,customer_name,serial_no,brand,device,device_description",
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "order_id",

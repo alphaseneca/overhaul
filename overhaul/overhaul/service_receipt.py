@@ -1,4 +1,4 @@
-"""The 80 mm service receipt of an Overhaul Order, as blocks for Printer Integration's Raw format."""
+"""The 80 mm service receipt of an Overhaul Order, as blocks for Printer Integration's printer command format."""
 
 import frappe
 from frappe import _
@@ -28,7 +28,7 @@ def service_receipt_blocks(doc) -> list[dict]:
 	blocks += [
 		{"type": "rule"},
 		{"type": "text", "text": _("Device"), "bold": True},
-		{"type": "pair", "left": _("Device:"), "right": doc.get("device_type")},
+		{"type": "pair", "left": _("Device:"), "right": doc.get("device")},
 	]
 	for label, fieldname in ((_("Brand:"), "brand"), (_("Model:"), "model"), (_("Serial No:"), "serial_no")):
 		if doc.get(fieldname):

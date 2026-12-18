@@ -2,20 +2,19 @@ frappe.ui.form.on("Overhaul Customer Device", {
 	setup(frm) {
 		frm.set_query("device_category", () => ({
 			query: "overhaul.overhaul.queries.device_category_query",
-			filters: { top_level_only: 1 },
 		}));
-		frm.set_query("device_type", () => ({
+		frm.set_query("device", () => ({
 			query: "overhaul.overhaul.queries.device_query",
 			filters: {
 				device_category: frm.doc.device_category || undefined,
 			},
 		}));
 	},
-	device_type(frm) {
-		if (frm.doc.device_type && !frm.doc.device_category) {
+	device(frm) {
+		if (frm.doc.device && !frm.doc.device_category) {
 			frappe.call({
 				method: "overhaul.overhaul.queries.get_device_category_ancestry",
-				args: { device_type: frm.doc.device_type },
+				args: { device: frm.doc.device },
 				callback(res) {
 					if (res && res.message && res.message.device_category) {
 						frm.set_value("device_category", res.message.device_category);

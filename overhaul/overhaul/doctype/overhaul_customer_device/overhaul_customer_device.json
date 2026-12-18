@@ -7,7 +7,7 @@
   "device_section",
   "customer",
   "device_category",
-  "device_type",
+  "device",
   "brand",
   "model_name",
   "device_col_break",
@@ -53,7 +53,7 @@
    "options": "Item Group"
   },
   {
-   "fieldname": "device_type",
+   "fieldname": "device",
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,

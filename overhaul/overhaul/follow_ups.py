@@ -135,7 +135,7 @@ def process_device_followups():
 
 	due_devices = frappe.db.sql(
 		"""
-		SELECT name, customer, device_type, model_name, serial_number,
+		SELECT name, customer, device, model_name, serial_number,
 		       purchase_date, next_followup_date
 		FROM `tabOverhaul Customer Device`
 		WHERE next_followup_date <= %(today)s
@@ -164,9 +164,9 @@ def process_device_followups():
 def _execute_followup_for_device(dev_dict):
 	"""Execute the configured follow-up action (Notification, Phone Call Task, or Both) for a device."""
 	device_name = dev_dict["name"]
-	item_group = dev_dict.get("device_type")
+	item_group = dev_dict.get("device")
 	customer = dev_dict.get("customer")
-	model = dev_dict.get("model_name") or dev_dict.get("device_type") or _("Equipment")
+	model = dev_dict.get("model_name") or dev_dict.get("device") or _("Equipment")
 	serial = dev_dict.get("serial_number") or ""
 	purchase_date = dev_dict.get("purchase_date") or ""
 
@@ -267,37 +267,29 @@ def book_on_site_service(device_name: str) -> dict:
 	device = frappe.get_doc("Overhaul Customer Device", device_name)
 	device.check_permission("read")
 
-	service_mode = "On-Site"
-	if device.device_type:
-		service_mode = (
-			frappe.db.get_value("Item Group", device.device_type, "overhaul_default_service_mode")
-			or service_mode
-		)
-
 	address = get_default_address("Customer", device.customer)
 	if not address:
 		frappe.throw(_("Add an address for customer {0} before booking a service").format(device.customer))
 
-	if not device.device_type:
-		frappe.throw(_("Device {0} has no Device Type configured").format(device.name))
+	if not device.device:
+		frappe.throw(_("Customer device {0} has no Device").format(device.name))
 
 	ctx = get_device_billing_context(
-		frappe._dict(device_type=device.device_type, order_type="Service", service_charge=0)
+		frappe._dict(device=device.device, order_type="Service", labour_charge=0)
 	)
 	if not ctx.get("billing_item"):
-		frappe.throw(_("No active service is configured for device type {0}").format(device.device_type))
+		frappe.throw(_("No Default Service Item is set for device {0}").format(device.device))
 
 	order = frappe.new_doc("Overhaul Order")
 	order.update(
 		{
 			"customer": device.customer,
 			"customer_device": device.name,
-			"device_type": device.device_type,
+			"device": device.device,
 			"order_type": "Service",
-			"service_mode": service_mode,
+			"service_mode": "On-Site",
 			"customer_address": address,
-			"delivery_to_customer": 1 if service_mode == "In-House" else 0,
-			"issue_description": _("Routine maintenance for serial {0}").format(device.serial_number or "-"),
+						"issue_description": _("Routine maintenance for serial {0}").format(device.serial_number or "-"),
 		}
 	)
 	order.insert()

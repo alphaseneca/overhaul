@@ -33,7 +33,7 @@ def _delivery_item(order):
 	if not item:
 		frappe.throw(
 			_("Set a Billing Item on device {0} ({1}) before creating a Delivery Note").format(
-				order.device_type or order.name, order.order_type or "Repair"
+				order.device or order.name, order.order_type or "Repair"
 			)
 		)
 	return item

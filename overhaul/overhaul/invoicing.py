@@ -67,13 +67,13 @@ def make_sales_invoice(orders):
 				order.front_desk_charge,
 				_("{0}Front desk charge").format(prefix),
 			)
-		# An unrepaired device carries no service charge, so the invoice shows none.
+		# An unrepaired device carries no labour charge, so the invoice shows none.
 		if not order.not_fixed_reason:
 			charge_line(
 				context["billing_item"],
 				context["label"],
-				order.service_charge or 0,
-				_("{0}{1} - Service Charge").format(prefix, context["label"]),
+				order.labour_charge or 0,
+				_("{0}{1} - Labour Charge").format(prefix, context["label"]),
 			)
 		for part in order.items:
 			if part.item_code:

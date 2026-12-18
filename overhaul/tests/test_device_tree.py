@@ -34,7 +34,7 @@ class TestDeviceTree(OverhaulTestCase):
 						"item_group_name": name,
 						"parent_item_group": parent or "All Item Groups",
 						"is_group": group,
-						"is_overhaul_device": device,
+						"overhaul_device": device,
 					}
 				).insert(ignore_permissions=True)
 
@@ -56,7 +56,7 @@ class TestDeviceTree(OverhaulTestCase):
 				"doctype": "Overhaul Order",
 				"customer": make_customer(),
 				"device_category": category,
-				"device_type": device,
+				"device": device,
 				"order_type": "Repair",
 				"service_mode": "In-House",
 				"delivery_to_customer": 1,
@@ -73,7 +73,7 @@ class TestDeviceTree(OverhaulTestCase):
 		child = frappe.get_doc(
 			{"doctype": "Item Group", "item_group_name": "_Test Tree New", "parent_item_group": SUB}
 		).insert(ignore_permissions=True)
-		self.assertTrue(child.is_overhaul_device)
+		self.assertTrue(child.overhaul_device)
 
 		self.assertRaises(
 			frappe.ValidationError, self._order(None, PART_GROUP).insert, ignore_permissions=True
@@ -99,7 +99,7 @@ class TestDeviceTree(OverhaulTestCase):
 		def cyclic_get_value(doctype, name, fieldname, *args, **kwargs):
 			if doctype == "Item Group" and fieldname == "parent_item_group":
 				return SUB if name == DEVICE else DEVICE
-			if doctype == "Item Group" and fieldname == "is_overhaul_device":
+			if doctype == "Item Group" and fieldname == "overhaul_device":
 				return 1
 			return real_get_value(doctype, name, fieldname, *args, **kwargs)
 
@@ -129,13 +129,6 @@ class TestDeviceTree(OverhaulTestCase):
 			},
 		)
 
-		children = {
-			c[0]
-			for c in device_category_query("Item Group", "", "name", 0, 50, {"parent_category": CATEGORY})
-		}
-		self.assertIn(SUB, children)
-		self.assertNotIn(OTHER_CATEGORY, children)
-
-		top = {c[0] for c in device_category_query("Item Group", "", "name", 0, 50, {"top_level_only": 1})}
+		top = {c[0] for c in device_category_query("Item Group", "", "name", 0, 50, {})}
 		self.assertIn(CATEGORY, top)
 		self.assertNotIn(SUB, top)

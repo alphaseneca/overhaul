@@ -1,5 +1,5 @@
 """The 60x40 mm device sticker of an Overhaul Order: values for the HTML format and the label for
-Printer Integration's Raw format."""
+Printer Integration's printer command format."""
 
 import frappe
 from frappe import _
@@ -28,7 +28,7 @@ def device_sticker_context(doc) -> frappe._dict:
 	return frappe._dict(
 		company=contact.name,
 		phones=contact.phones,
-		device=doc.get("device_type"),
+		device=doc.get("device"),
 		brand=doc.get("brand"),
 		intake=get_intake_label(doc),
 		contact_qr_svg=make_qr_svg(make_vcard(contact)),
@@ -66,7 +66,7 @@ def device_sticker_label(doc) -> dict:
 					{"text": contact.name, "fonts": ["3", "2"], "max_lines": 2},
 					{"text": " / ".join(contact.phones[:2]), "fonts": ["1"], "gap": 4},
 					{"text": doc.get("customer_name"), "fonts": ["3", "2"], "max_lines": 2, "gap": 10},
-					{"text": doc.get("device_type"), "fonts": device_fonts, "group": "device", "gap": 6},
+					{"text": doc.get("device"), "fonts": device_fonts, "group": "device", "gap": 6},
 					{"text": doc.get("brand"), "fonts": device_fonts, "group": "device", "gap": 2},
 					{"text": get_intake_label(doc), "fonts": ["2", "1"], "gap": 4},
 				],

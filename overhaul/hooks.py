@@ -39,8 +39,8 @@ jinja = {
 	]
 }
 
-# Raw formats render with Printer Integration's Jinja methods; it installs them while it is installed.
-printer_integration_raw_print_formats = ["overhaul/raw_print_format"]
+# Printer command formats render with Printer Integration's Jinja methods; it installs them while it is installed.
+printer_integration_command_print_formats = ["overhaul/command_print_format"]
 
 
 after_install = "overhaul.setup.install.after_install"

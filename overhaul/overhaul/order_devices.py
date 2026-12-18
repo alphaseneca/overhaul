@@ -17,22 +17,22 @@ def is_descendant(doctype: str, ancestor: str, node: str) -> bool:
 
 
 def validate_device_selection(order):
-	"""Ensure device_type is a leaf serviceable Item Group consistent with device_category."""
-	if not order.device_type:
+	"""Ensure device is a leaf serviceable Item Group consistent with device_category."""
+	if not order.device:
 		return
 
-	if not is_device_group(order.device_type):
-		frappe.throw(_("{0} is not a serviceable device.").format(order.device_type))
-	if frappe.db.get_value("Item Group", order.device_type, "is_group"):
-		frappe.throw(_("{0} is a category. Choose a specific device.").format(order.device_type))
+	if not is_device_group(order.device):
+		frappe.throw(_("{0} is not a serviceable device.").format(order.device))
+	if frappe.db.get_value("Item Group", order.device, "is_group"):
+		frappe.throw(_("{0} is a category. Choose a specific device.").format(order.device))
 
-	anc = _get_device_category_ancestry(order.device_type)
+	anc = _get_device_category_ancestry(order.device)
 	if anc.get("device_category") and not order.device_category:
 		order.device_category = anc["device_category"]
 
-	if order.device_category and not is_descendant("Item Group", order.device_category, order.device_type):
+	if order.device_category and not is_descendant("Item Group", order.device_category, order.device):
 		frappe.throw(
-			_("Device {0} does not belong to category {1}").format(order.device_type, order.device_category)
+			_("Device {0} does not belong to category {1}").format(order.device, order.device_category)
 		)
 
 
@@ -45,7 +45,7 @@ def sync_customer_device(order):
 			"customer",
 			"device_category",
 			"brand",
-			"device_type",
+			"device",
 			"model_name",
 			"serial_number",
 			"reported_issue",
@@ -62,8 +62,8 @@ def sync_customer_device(order):
 		order.device_category = device.device_category
 	if device.brand:
 		order.brand = device.brand
-	if device.device_type:
-		order.device_type = device.device_type
+	if device.device:
+		order.device = device.device
 	if device.model_name:
 		order.model = device.model_name
 		parts = [p for p in (device.brand, device.model_name) if p]
@@ -77,7 +77,7 @@ def sync_customer_device(order):
 
 def ensure_customer_device(order):
 	"""Link or auto-register an Overhaul Customer Device for the order's customer."""
-	if not order.get("customer") or not order.get("device_type"):
+	if not order.get("customer") or not order.get("device"):
 		return
 	if not frappe.db.exists("Customer", order.customer):
 		return
@@ -94,7 +94,7 @@ def ensure_customer_device(order):
 			"Overhaul Customer Device",
 			{
 				"customer": order.customer,
-				"device_type": order.device_type,
+				"device": order.device,
 				"brand": order.get("brand"),
 				"model_name": order.get("model"),
 			},
@@ -109,7 +109,7 @@ def ensure_customer_device(order):
 		device = frappe.new_doc("Overhaul Customer Device")
 		device.customer = order.customer
 		device.device_category = order.get("device_category")
-		device.device_type = order.device_type
+		device.device = order.device
 		device.brand = order.get("brand")
 		device.model_name = order.get("model") or order.get("model_name")
 		device.serial_number = order.get("serial_no")

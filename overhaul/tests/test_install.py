@@ -61,7 +61,7 @@ class TestInstall(OverhaulTestCase):
 			{
 				"doctype": "Overhaul Customer Device",
 				"customer": make_customer(),
-				"device_type": TEST_DEVICE_TYPE,
+				"device": TEST_DEVICE_TYPE,
 				"brand": "_Test Overhaul Brand",
 				"serial_number": "SN-BRAND-TEST-001",
 			}

@@ -88,7 +88,7 @@ class OverhaulOrder(Document):
 			sync_customer_device(self)
 		self._validate_intake_selection()
 		if self.is_new() or not is_technician_only():
-			self._auto_service_charge()
+			self._auto_labour_charge()
 		self._sync_device_description()
 		self._sync_part_names()
 		self._sync_part_warehouses()
@@ -143,7 +143,7 @@ class OverhaulOrder(Document):
 
 	def _calculate_totals(self):
 		self.parts_total = sum(flt(row.qty) * flt(row.rate) for row in self.items or [] if row.item_code)
-		self.total_amount = flt(self.front_desk_charge) + flt(self.service_charge) + flt(self.parts_total)
+		self.total_amount = flt(self.front_desk_charge) + flt(self.labour_charge) + flt(self.parts_total)
 
 	def _handle_workflow_transition(self):
 		"""Guards and side effects of workflow actions."""
@@ -205,12 +205,12 @@ class OverhaulOrder(Document):
 			)
 
 	def _mark_not_fixed(self):
-		"""The device goes back unrepaired: no service charge, so no commission; parts stay billed."""
+		"""The device goes back unrepaired: no labour charge, so no commission; parts stay billed."""
 		if not self.not_fixed_reason:
 			frappe.throw(_("Use {0} so the reason is recorded.").format(_(not_fixed_action(self.order_type))))
 		if get_open_work_log_row(self):
 			frappe.throw(_("Use End Work first."))
-		self.service_charge = 0
+		self.labour_charge = 0
 
 	def _validate_technicians(self):
 		if self.accepted_technician and (self.is_new() or self.has_value_changed("accepted_technician")):
@@ -291,26 +291,26 @@ class OverhaulOrder(Document):
 		self.customer_email = details.get("email_id")
 
 	def _validate_intake_selection(self):
-		if not self.device_type:
+		if not self.device:
 			frappe.throw(_("Device is required"))
 		validate_device_selection(self)
 
-	def _auto_service_charge(self):
+	def _auto_labour_charge(self):
 		if self.not_fixed_reason:
 			return
-		charge_fields = ("device_type", "order_type")
+		charge_fields = ("device", "order_type")
 		if is_website_customer():
 			ctx = get_device_billing_context(self)
-			self.service_charge = ctx.get("default_service_charge") or 0
+			self.labour_charge = ctx.get("default_labour_charge") or 0
 			return
-		if self.is_new() or any(self.has_value_changed(f) for f in charge_fields) or not self.service_charge:
+		if self.is_new() or any(self.has_value_changed(f) for f in charge_fields) or not self.labour_charge:
 			ctx = get_device_billing_context(self)
-			if ctx.get("default_service_charge") and not self.service_charge:
-				self.service_charge = ctx["default_service_charge"]
+			if ctx.get("default_labour_charge") and not self.labour_charge:
+				self.labour_charge = ctx["default_labour_charge"]
 
 	def _sync_device_description(self):
-		if self.device_type and not self.device_description:
-			self.device_description = self.device_type
+		if self.device and not self.device_description:
+			self.device_description = self.device
 
 	def _validate_fulfillment_and_addresses(self):
 		if self.service_mode == "On-Site":

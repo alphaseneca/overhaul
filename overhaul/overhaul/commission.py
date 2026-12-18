@@ -1,6 +1,6 @@
 """Technician commission.
 
-The primary technician earns their Designation's direct rate on the service charge,
+The primary technician earns their Designation's direct rate on the labour charge,
 an assistant the assisted rate. Commissions are paid through HRMS Additional Salary
 once the order reaches the configured state.
 """
@@ -49,8 +49,8 @@ def calculate_order_commissions(order):
 		order.assistant_technician_commission = 0.0
 		return
 
-	service_charge = flt(order.service_charge)
-	if service_charge <= 0:
+	labour_charge = flt(order.labour_charge)
+	if labour_charge <= 0:
 		order.accepted_technician_commission = 0.0
 		order.assistant_technician_commission = 0.0
 		return
@@ -58,13 +58,13 @@ def calculate_order_commissions(order):
 	primary_tech = order.get("accepted_technician")
 	if primary_tech:
 		direct_rate, _ = get_commission_rates_for_employee(primary_tech)
-		order.accepted_technician_commission = flt(service_charge * (direct_rate / 100.0), 2)
+		order.accepted_technician_commission = flt(labour_charge * (direct_rate / 100.0), 2)
 	else:
 		order.accepted_technician_commission = 0.0
 
 	if order.assistant_technician:
 		_, assisted_rate = get_commission_rates_for_employee(order.assistant_technician)
-		order.assistant_technician_commission = flt(service_charge * (assisted_rate / 100.0), 2)
+		order.assistant_technician_commission = flt(labour_charge * (assisted_rate / 100.0), 2)
 	else:
 		order.assistant_technician_commission = 0.0
 
@@ -77,7 +77,7 @@ def ensure_salary_component(component_name=None):
 		comp.salary_component = component
 		comp.salary_component_abbr = "SC"
 		comp.type = "Earning"
-		comp.description = _("Commission on repair and service charges.")
+		comp.description = _("Commission on repair and labour charges.")
 		comp.insert(ignore_permissions=True)
 
 

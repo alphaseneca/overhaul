@@ -24,10 +24,10 @@ class OverhaulCustomerDevice(Document):
 		if self.reported_issue:
 			self.reported_issue = frappe.utils.strip_html(self.reported_issue).strip()
 
-		if self.device_type and not self.device_category:
+		if self.device and not self.device_category:
 			from overhaul.overhaul.queries import _get_device_category_ancestry
 
-			anc = _get_device_category_ancestry(self.device_type)
+			anc = _get_device_category_ancestry(self.device)
 			if anc.get("device_category"):
 				self.device_category = anc["device_category"]
 

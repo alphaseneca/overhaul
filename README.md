@@ -35,8 +35,8 @@ does not depend on any other custom app.
 - **Website access for customers**: users listed in a Customer's Portal Users tab
   file service requests, see their registered devices, and track their orders and
   balance.
-- **Pricing**: front desk charge + repair/service charge + parts from a separate
-  parts price list; commission on the service charge only.
+- **Pricing**: front desk charge + repair/labour charge + parts from a separate
+  parts price list; commission on the labour charge only.
 - **Follow-up**: post-delivery checks and post-sales maintenance reminders.
 
 ## Requirements

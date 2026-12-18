@@ -7,7 +7,7 @@
  "field_order": [
   "customer_device",
   "device_category",
-  "device_type",
+  "device",
   "brand",
   "model",
   "serial_no",
@@ -33,7 +33,7 @@
   },
   {
    "columns": 2,
-   "fieldname": "device_type",
+   "fieldname": "device",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Device",

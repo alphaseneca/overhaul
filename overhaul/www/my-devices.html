@@ -8,7 +8,7 @@
 	<tbody>
 	{% for d in devices %}
 	<tr>
-		<td>{{ (d.model_name or d.device_type) | e }}</td>
+		<td>{{ (d.model_name or d.device) | e }}</td>
 		<td>{{ (d.brand or "") | e }}</td>
 		<td>{{ (d.serial_number or "") | e }}</td>
 		<td>{{ (frappe.format_date(d.warranty_expiry_date) if d.warranty_expiry_date else "-") | e }}</td>

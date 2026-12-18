@@ -36,7 +36,7 @@ class TestOverhaulOrder(OverhaulTestCase):
 		self.assertRegex(order.order_id, r"^OH\d{6}\d{4}$")
 		self.assertEqual(order.batch_order_id, order.order_id)
 		self.assertEqual((order.unit_number, order.total_units), ("0x1", 1))
-		self.assertEqual((order.service_charge, order.workflow_state), (TEST_SERVICE_CHARGE, "Draft"))
+		self.assertEqual((order.labour_charge, order.workflow_state), (TEST_SERVICE_CHARGE, "Draft"))
 		self.assertTrue(order.customer_address)
 
 		# Post-insert identity fields cannot be modified.
@@ -82,7 +82,7 @@ class TestOverhaulOrder(OverhaulTestCase):
 					"doctype": "Item Group",
 					"item_group_name": other_group,
 					"parent_item_group": "All Item Groups",
-					"is_overhaul_device": 1,
+					"overhaul_device": 1,
 					"overhaul_repair_item": SERVICE_ITEM,
 				}
 			).insert()
@@ -90,17 +90,17 @@ class TestOverhaulOrder(OverhaulTestCase):
 			{
 				"doctype": "Overhaul Customer Device",
 				"customer": make_customer(),
-				"device_type": TEST_DEVICE_TYPE,
+				"device": TEST_DEVICE_TYPE,
 				"serial_number": "SYNC-DEV-01",
 			}
 		).insert()
 
-		# Stale device_type on order is overwritten from customer_device before validation.
+		# Stale device on order is overwritten from customer_device before validation.
 		order = make_order(
-			customer=device.customer, customer_device=device.name, device_type=other_group, service_charge=0
+			customer=device.customer, customer_device=device.name, device=other_group, labour_charge=0
 		)
-		self.assertEqual(order.device_type, TEST_DEVICE_TYPE)
-		self.assertEqual(order.service_charge, TEST_SERVICE_CHARGE)
+		self.assertEqual(order.device, TEST_DEVICE_TYPE)
+		self.assertEqual(order.labour_charge, TEST_SERVICE_CHARGE)
 
 		frappe.db.set_value("Item Group", TEST_DEVICE_TYPE, "overhaul_service_item", SERVICE_ITEM)
 		svc_order = make_order(order_type="Service")

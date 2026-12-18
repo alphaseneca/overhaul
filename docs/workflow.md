@@ -27,7 +27,7 @@ Draft --Submit to Queue--> Open --Accept Order--> In Repair / In Servicing
 - **Mark Unrepairable** (repair orders) and **Mark Unserviceable** (service
   orders) ask for a **Not Fixed Reason** (the business edits its choices in
   Customize Form) and take the explanation in **Resolution Notes**, required for
-  Other. The service charge becomes 0, so
+  Other. The labour charge becomes 0, so
   no commission is paid; the front desk charge and the parts already used are
   billed, and used parts do not go back to stock.
 - Only an order ticked **Delivery to Customer** enters the delivery states.

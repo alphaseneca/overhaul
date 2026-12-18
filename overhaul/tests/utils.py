@@ -160,7 +160,7 @@ def ensure_test_catalog():
 		{
 			"item_group_name": TEST_DEVICE_TYPE,
 			"parent_item_group": "All Item Groups",
-			"is_overhaul_device": 1,
+			"overhaul_device": 1,
 			"overhaul_repair_item": SERVICE_ITEM,
 			"overhaul_service_item": SERVICE_ITEM,
 		},
@@ -168,11 +168,11 @@ def ensure_test_catalog():
 	dev_fields = frappe.db.get_value(
 		"Item Group",
 		TEST_DEVICE_TYPE,
-		["is_overhaul_device", "overhaul_repair_item", "overhaul_service_item"],
+		["overhaul_device", "overhaul_repair_item", "overhaul_service_item"],
 		as_dict=True,
 	)
 	if dev_fields != {
-		"is_overhaul_device": 1,
+		"overhaul_device": 1,
 		"overhaul_repair_item": SERVICE_ITEM,
 		"overhaul_service_item": SERVICE_ITEM,
 	}:
@@ -180,7 +180,7 @@ def ensure_test_catalog():
 			"Item Group",
 			TEST_DEVICE_TYPE,
 			{
-				"is_overhaul_device": 1,
+				"overhaul_device": 1,
 				"overhaul_repair_item": SERVICE_ITEM,
 				"overhaul_service_item": SERVICE_ITEM,
 			},
@@ -278,7 +278,7 @@ def make_employee(
 	return emp_name
 
 
-# Test commission rates on Designation: (direct %, assisted %) on the service charge.
+# Test commission rates on Designation: (direct %, assisted %) on the labour charge.
 DESIGNATION_RATES = {
 	"Electronics Technician I": (10, 3),
 	"Electronics Technician II": (15, 5),
@@ -371,7 +371,7 @@ def make_order(**values):
 		{
 			"doctype": "Overhaul Order",
 			"customer": values.pop("customer", None) or make_customer(),
-			"device_type": TEST_DEVICE_TYPE,
+			"device": TEST_DEVICE_TYPE,
 			"order_type": "Repair",
 			"service_mode": "In-House",
 			"delivery_to_customer": values.pop("delivery_to_customer", 1),

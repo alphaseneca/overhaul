@@ -58,7 +58,7 @@ def set_website_order_defaults(doc, method=None):
 
 	doc.intake_source = "Website"
 	doc.front_desk_charge = frappe.db.get_single_value("Overhaul Settings", "front_desk_charge") or 0
-	doc.service_charge = 0
+	doc.labour_charge = 0
 	doc.accepted_technician_commission = 0
 	doc.assistant_technician_commission = 0
 	doc.accepted_technician = None

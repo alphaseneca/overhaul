@@ -25,7 +25,7 @@ ORDER_FIELDS = [
 	"customer_name",
 	"order_id",
 	"device_description",
-	"device_type",
+	"device",
 	"brand",
 	"serial_no",
 	"order_type",
@@ -80,7 +80,7 @@ def get_order(customer, name):
 			*ORDER_FIELDS,
 			"issue_description",
 			"front_desk_charge",
-			"service_charge",
+			"labour_charge",
 			"parts_total",
 			"total_amount",
 		],
@@ -101,7 +101,7 @@ def get_order(customer, name):
 			order_by="idx",
 		)
 	else:
-		for field in ("front_desk_charge", "service_charge", "parts_total", "total_amount"):
+		for field in ("front_desk_charge", "labour_charge", "parts_total", "total_amount"):
 			order[field] = None
 	return order
 
@@ -118,7 +118,7 @@ def list_devices(customer):
 		fields=[
 			"name",
 			"model_name",
-			"device_type",
+			"device",
 			"brand",
 			"serial_number",
 			"purchase_date",

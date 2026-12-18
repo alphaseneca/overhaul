@@ -19,10 +19,10 @@ Everything below is set in the desk; nothing requires a code change.
 
 ## Catalogue
 
-1. **Devices** are ERPNext **Item Groups** ticked *Serviceable Device*. Groups
+1. **Devices** are ERPNext **Item Groups** ticked *Repair and Service Device*. Groups
    are categories; leaf groups are devices. Each leaf device picks a **Default
    Repair Item** and **Default Service Item**, whose standard rate is the default
-   charge, and a **Default Service Mode** (In-House or On-Site).
+   charge.
    A group created under a device category is ticked automatically. Parts and
    other stock groups stay unticked and never appear as devices.
 2. **Brands** are ERPNext's own Brand list (Stock > Brand), shared with Items.
@@ -42,7 +42,7 @@ An order's total is:
 | Service charge | The device's Default Repair or Service Item rate (editable by front desk and managers) | Everyone |
 | Parts | Quantity x rate from the parts price list, frozen when added | Managers, front desk, accounts |
 
-Technician commission is a percentage of the service charge only, and needs
+Technician commission is a percentage of the labour charge only, and needs
 HRMS. The percentages (direct and assisted) are set on the technician's **Designation**
 (e.g. Electronics Technicians and Mechanical Technicians), so changing a designation's percentage
 changes the commission on orders accepted after it without colliding with other departments.
@@ -148,10 +148,10 @@ CSS fields); edits are kept when Overhaul is updated.
 |---|---|---|
 | Overhaul Service Receipt | Receipt 80 mm | Given to the customer at intake: company name and phone, barcode of the order ID, order and device details, reported issue, front desk charge |
 | Overhaul Device Sticker | Label 60 × 40 mm | Stuck on the device: company name and phones, customer, device and brand, intake date and time, a Technical Support QR code with the company's contact card, barcode of the order ID |
-| Overhaul Service Receipt Raw | Receipt 80 mm (ESC/POS) | The same receipt as receipt printer commands |
-| Overhaul Device Sticker Raw | Label 60 × 40 mm (TSPL) | The same sticker as label printer commands |
+| Overhaul Service Receipt ESC POS | Receipt 80 mm (ESC/POS) | The same receipt as receipt printer commands |
+| Overhaul Device Sticker TSPL | Label 60 × 40 mm (TSPL) | The same sticker as label printer commands |
 
-The Raw formats are installed only while Printer Integration is installed: it writes
+The printer command formats are installed only while Printer Integration is installed: it writes
 their printer commands and sends them to the printer.
 
 They print the default company (Global Defaults) themselves and use no Letter
@@ -164,7 +164,7 @@ The QR code on the device sticker is a contact card (vCard) that a phone saves
 as a contact. It holds only the default company's name and phone numbers (the
 Company's **Phone No.** and the **Phone** of its primary company Address), so the
 code stays coarse enough to scan at a glance. Change these on the Company and
-its Address; no print format edit is needed. The Raw sticker follows TSC's
+its Address; no print format edit is needed. The TSPL sticker follows TSC's
 TSPL/TSPL2 programming manual and lays out the label in dots at 203 dpi.
 
 ## Website access for customers

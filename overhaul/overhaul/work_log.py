@@ -114,8 +114,8 @@ def sync_work_log_commissions(order):
 		is_assistant = bool(order.assistant_technician and row.employee == order.assistant_technician)
 		if not row.commission_rate:
 			row.commission_rate = _commission_rate_for_employee(row.employee, is_assistant=is_assistant)
-		if row.ended_at and order.service_charge and row.commission_rate:
-			row.commission_amount = order.service_charge * (row.commission_rate / 100)
+		if row.ended_at and order.labour_charge and row.commission_rate:
+			row.commission_amount = order.labour_charge * (row.commission_rate / 100)
 
 
 def end_work_log_session(order, open_row, work_description=None):

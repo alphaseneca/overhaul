@@ -3,7 +3,7 @@
 The workflow action needs a reason first, so, like Release, it has its own entry
 point. The reason is a choice from the Not Fixed Reason field (the business edits
 its options in Customize Form); the explanation goes in Resolution Notes. The order then goes to billing as usual: the front desk charge and the
-parts already used are billed, the service charge is not.
+parts already used are billed, the labour charge is not.
 """
 
 import frappe

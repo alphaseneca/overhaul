@@ -217,17 +217,17 @@ overhaul.order_ui = {
 		}
 	},
 
-	update_service_charge(frm) {
-		if (!frm.doc.device_type || !(frm.perm && frm.perm[1] && frm.perm[1].write)) return;
+	update_labour_charge(frm) {
+		if (!frm.doc.device || !(frm.perm && frm.perm[1] && frm.perm[1].write)) return;
 		frappe.call({
 			method: "overhaul.overhaul.pricing.get_device_charge",
 			args: {
-				device_type: frm.doc.device_type,
+				device: frm.doc.device,
 				order_type: frm.doc.order_type || "Repair",
 			},
 			callback(r) {
-				if (r.message && !frm.doc.service_charge) {
-					frm.set_value("service_charge", r.message.service_charge || 0);
+				if (r.message && !frm.doc.labour_charge) {
+					frm.set_value("labour_charge", r.message.labour_charge || 0);
 				}
 			},
 		});
@@ -380,9 +380,8 @@ overhaul.order_ui = {
 			}
 			frm.set_query("device_category", "batch_units", () => ({
 				query: "overhaul.overhaul.queries.device_category_query",
-				filters: { top_level_only: 1 },
 			}));
-			frm.set_query("device_type", "batch_units", (doc, cdt, cdn) => ({
+			frm.set_query("device", "batch_units", (doc, cdt, cdn) => ({
 				query: "overhaul.overhaul.queries.device_query",
 				filters: { device_category: locals[cdt]?.[cdn]?.device_category || undefined },
 			}));
@@ -390,9 +389,8 @@ overhaul.order_ui = {
 
 		frm.set_query("device_category", () => ({
 			query: "overhaul.overhaul.queries.device_category_query",
-			filters: { top_level_only: 1 },
 		}));
-		frm.set_query("device_type", () => ({
+		frm.set_query("device", () => ({
 			query: "overhaul.overhaul.queries.device_query",
 			filters: { device_category: frm.doc.device_category || undefined },
 		}));
@@ -414,11 +412,11 @@ overhaul.order_ui = {
 		frm.set_query("assistant_technician", tech_query);
 	},
 
-	sync_device_mismatch(category, device_type, clear_fn) {
-		if (!category || !device_type) return;
+	sync_device_mismatch(category, device, clear_fn) {
+		if (!category || !device) return;
 		Promise.all([
 			frappe.db.get_value("Item Group", category, ["lft", "rgt"]),
-			frappe.db.get_value("Item Group", device_type, ["lft", "rgt"]),
+			frappe.db.get_value("Item Group", device, ["lft", "rgt"]),
 		]).then(([cat_res, dev_res]) => {
 			const cat = cat_res?.message;
 			const dev = dev_res?.message;

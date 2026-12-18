@@ -61,9 +61,8 @@ def on_sales_document_submit(doc, method=None):
 		group_names,
 		[
 			"name",
-			"is_overhaul_device",
+			"overhaul_device",
 			"overhaul_followup_days",
-			"overhaul_default_service_mode",
 			"overhaul_enable_followup",
 		],
 	)
@@ -77,7 +76,7 @@ def on_sales_document_submit(doc, method=None):
 		item_meta = items_by_code.get(item_code, {})
 		item_group = _get_val(item, "item_group") or item_meta.get("item_group")
 		ig_fields = groups_by_name.get(item_group) if item_group else None
-		if not ig_fields or not ig_fields.get("is_overhaul_device"):
+		if not ig_fields or not ig_fields.get("overhaul_device"):
 			continue
 		serial_nos = _extract_serial_numbers(item)
 		if not serial_nos:
@@ -183,7 +182,7 @@ def _register_customer_device(
 		device.serial_number = serial_number
 
 	device.customer = customer
-	device.device_type = item_group
+	device.device = item_group
 	device.item_code = item_code
 	device.model_name = model_name
 	if brand:
