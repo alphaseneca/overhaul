@@ -35,8 +35,9 @@ does not depend on any other custom app.
 - **Website access for customers**: users listed in a Customer's Portal Users tab
   file service requests, see their registered devices, and track their orders and
   balance.
-- **Pricing**: front desk charge + repair/labour charge + parts from a separate
-  parts price list; commission on the labour charge only.
+- **Pricing**: front desk charge + the device's repair or service Item at its ERPNext
+  price + parts from a separate parts price list; commission on the repair or service
+  line as billed on the Sales Invoice.
 - **Follow-up**: post-delivery checks and post-sales maintenance reminders.
 
 ## Requirements

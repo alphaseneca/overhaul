@@ -15,7 +15,6 @@ from overhaul.overhaul.permissions import (
 	website_device_query,
 )
 from overhaul.overhaul.portal import get_order
-from overhaul.overhaul.pricing import get_device_charge
 from overhaul.overhaul.queries import (
 	device_category_query,
 	device_query,
@@ -26,7 +25,7 @@ from overhaul.tests.utils import (
 	PART_ITEM,
 	SERVICE_ITEM,
 	TEST_DEVICE_TYPE,
-	TEST_LABOUR_CHARGE,
+	TEST_REPAIR_PRICE,
 	OverhaulTestCase,
 	log_work,
 	make_address,
@@ -123,7 +122,6 @@ class TestRBAC(PersonaTestCase):
 		self.assertIn(1, meta.get_permlevel_access("read", user=self.manager))
 		for fieldname in (
 			"front_desk_charge",
-			"labour_charge",
 			"accepted_technician_commission",
 			"assistant_technician_commission",
 		):
@@ -153,20 +151,20 @@ class TestRBAC(PersonaTestCase):
 		frappe.set_user(tech_user)
 		try:
 			# Charges and part rates are at permission level 1: Frappe puts back the saved values.
-			charges = (order.labour_charge, order.front_desk_charge, order.items[0].rate)
+			charges = (order.front_desk_charge, order.items[0].rate)
 			doc = frappe.get_doc("Overhaul Order", order.name)
-			doc.labour_charge, doc.front_desk_charge, doc.items[0].rate = 500000, 99999, 1
+			doc.front_desk_charge, doc.items[0].rate = 99999, 1
 			doc.save()
 			doc.reload()
-			self.assertEqual((doc.labour_charge, doc.front_desk_charge, doc.items[0].rate), charges)
+			self.assertEqual((doc.front_desk_charge, doc.items[0].rate), charges)
 
 			# The desk sends a Maintenance User no level 1 fields; saving the form still works.
 			doc = frappe.get_doc("Overhaul Order", order.name)
-			doc.labour_charge = doc.front_desk_charge = doc.items[0].rate = None
+			doc.front_desk_charge = doc.items[0].rate = None
 			doc.diagnosis_notes = "Compressor relay faulty"
 			doc.save()
 			doc.reload()
-			self.assertEqual((doc.labour_charge, doc.front_desk_charge, doc.items[0].rate), charges)
+			self.assertEqual((doc.front_desk_charge, doc.items[0].rate), charges)
 
 			for mutator in (
 				lambda d: setattr(d, "accepted_technician", assist_emp),
@@ -289,14 +287,12 @@ class TestRBAC(PersonaTestCase):
 				frappe.PermissionError, device_category_query, "Item Group", "", "name", 0, 20, {}
 			)
 			self.assertRaises(frappe.PermissionError, device_query, "Item Group", "", "name", 0, 20, {})
-			self.assertRaises(frappe.PermissionError, get_device_charge, TEST_DEVICE_TYPE)
 			self.assertRaises(frappe.PermissionError, technician_query, "Employee", "", "name", 0, 20, {})
 		finally:
 			frappe.set_user("Administrator")
 
 		frappe.set_user(self.tech)
 		try:
-			self.assertRaises(frappe.PermissionError, get_device_charge, TEST_DEVICE_TYPE)
 			self.assertTrue(isinstance(parts_item_query("Item", "", "name", 0, 20, {}), list))
 		finally:
 			frappe.set_user("Administrator")
@@ -308,24 +304,6 @@ class TestRBAC(PersonaTestCase):
 		finally:
 			frappe.set_user("Administrator")
 
-	def test_device_charge_follows_role_permissions(self):
-		from frappe.permissions import add_permission
-
-		# Granting a role the order's charges (permission level 1) in Role Permissions
-		# Manager is enough; no role list in code overrides it.
-		user = make_user("rbac.charges.auditor@example.com", roles=["Auditor"])
-		frappe.set_user(user)
-		try:
-			self.assertRaises(frappe.PermissionError, get_device_charge, TEST_DEVICE_TYPE)
-		finally:
-			frappe.set_user("Administrator")
-		add_permission("Overhaul Order", "Auditor", 0)
-		add_permission("Overhaul Order", "Auditor", 1)
-		frappe.set_user(user)
-		try:
-			self.assertIn("labour_charge", get_device_charge(TEST_DEVICE_TYPE))
-		finally:
-			frappe.set_user("Administrator")
 
 	def test_order_links_and_notifications_security(self):
 		order = make_order()
@@ -479,7 +457,7 @@ class TestRBAC(PersonaTestCase):
 		victim = make_customer("_Test Victim Co")
 		frappe.set_user(website_user)
 		try:
-			# Portal user cannot pre-set delivery/followup/shipping fields or forge labour_charge.
+			# Portal user cannot pre-set delivery/followup/shipping fields or forge charges.
 			order = frappe.get_doc(
 				{
 					"doctype": "Overhaul Order",
@@ -490,7 +468,6 @@ class TestRBAC(PersonaTestCase):
 					"delivery_to_customer": 1,
 					"issue_description": "Does not power on",
 					"intake_date": frappe.utils.nowdate(),
-					"labour_charge": 0.01,
 					"delivered_at": "2026-01-01 00:00:00",
 					"followup_completed": 1,
 					"followup_date": "2026-01-08",
@@ -499,7 +476,6 @@ class TestRBAC(PersonaTestCase):
 				}
 			).insert(ignore_permissions=True, ignore_links=True)
 			self.assertEqual((order.customer, order.intake_source), (website_cust, "Website"))
-			self.assertEqual(order.labour_charge, TEST_LABOUR_CHARGE)
 			self.assertIsNone(order.delivered_at)
 			self.assertEqual(order.followup_completed, 0)
 			self.assertIsNone(order.followup_date)

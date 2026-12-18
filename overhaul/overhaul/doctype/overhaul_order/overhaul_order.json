@@ -61,7 +61,6 @@
   "billing_erp_tab",
   "billing_section",
   "front_desk_charge",
-  "labour_charge",
   "parts_total",
   "total_amount",
   "billing_column_break",
@@ -500,13 +499,6 @@
    "label": "Front Desk Charge",
    "permlevel": 1,
    "read_only": 1
-  },
-  {
-   "fieldname": "labour_charge",
-   "fieldtype": "Currency",
-   "label": "Labour Charge",
-   "permlevel": 1,
-   "read_only": 0
   },
   {
    "fieldname": "parts_total",

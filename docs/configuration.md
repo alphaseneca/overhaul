@@ -41,10 +41,11 @@ An order's total is:
 | Part | Source | Who sees it |
 |---|---|---|
 | Front desk charge | Overhaul Settings, frozen when the order is created | Everyone |
-| Service charge | The device's Default Repair or Service Item rate (editable by front desk and managers) | Everyone |
+| Repair or service | The device's Default Repair or Default Service Item at its price in the default selling price list; a different price for one job is set on the Sales Invoice line | Everyone |
 | Parts | Quantity x rate from the parts price list, frozen when added | Managers, front desk, accounts |
 
-Technician commission is a percentage of the labour charge only, and needs
+Technician commission is a percentage of the order's repair or service line as billed on
+its submitted Sales Invoice, and needs
 HRMS. The percentages (direct and assisted) are set on the technician's **Designation**
 (e.g. Electronics Technicians and Mechanical Technicians), so changing a designation's percentage
 changes the commission on orders accepted after it without colliding with other departments.

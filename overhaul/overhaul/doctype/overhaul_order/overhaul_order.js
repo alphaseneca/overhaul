@@ -79,7 +79,6 @@ frappe.ui.form.on("Overhaul Order", {
 		if (!frm.doc.device_description) {
 			frm.set_value("device_description", frm.doc.device);
 		}
-		overhaul.order_ui.update_labour_charge(frm);
 		if (!frm.doc.device_category) {
 			frappe.call({
 				method: "overhaul.overhaul.queries.get_device_category_ancestry",
@@ -96,10 +95,6 @@ frappe.ui.form.on("Overhaul Order", {
 				},
 			});
 		}
-	},
-
-	order_type(frm) {
-		overhaul.order_ui.update_labour_charge(frm);
 	},
 
 	service_mode(frm) {

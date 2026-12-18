@@ -21,7 +21,7 @@ from overhaul.tests.utils import (
 	DESIGNATION_RATES,
 	SERVICE_ITEM,
 	TEST_DEVICE_CATEGORY,
-	TEST_LABOUR_CHARGE,
+	TEST_REPAIR_PRICE,
 	OverhaulTestCase,
 	company,
 	ensure_test_catalog,
@@ -36,6 +36,11 @@ from overhaul.tests.utils import (
 DEVICE_GROUP = "_Test Air Conditioners"
 DEVICE_ITEM = "_Test Split AC"
 NO_WARRANTY_ITEM = "_Test Plain AC"
+
+
+def billed(amount):
+	"""Stand in for the order's repair line on a submitted Sales Invoice."""
+	return patch.object(commission, "commission_base", return_value=amount)
 
 
 class TestCommissionAndFollowUps(OverhaulTestCase):
@@ -107,9 +112,10 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 		order = transition(make_order(), "Submit to Queue", "Administrator")
 		order = transition(order, "Accept Order", lead)
 		order.assistant_technician = junior_employee
-		order.save()
-		self.assertEqual(order.accepted_technician_commission, TEST_LABOUR_CHARGE * 30 / 100)
-		self.assertEqual(order.assistant_technician_commission, TEST_LABOUR_CHARGE * 3 / 100)
+		with billed(TEST_REPAIR_PRICE):
+			order.save()
+		self.assertEqual(order.accepted_technician_commission, TEST_REPAIR_PRICE * 30 / 100)
+		self.assertEqual(order.assistant_technician_commission, TEST_REPAIR_PRICE * 3 / 100)
 
 		order.assistant_technician = lead_employee
 		self.assertRaises(frappe.ValidationError, order.save)
@@ -161,7 +167,8 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 		order = transition(make_order(), "Submit to Queue", "Administrator")
 		order = transition(order, "Accept Order", lead)
 		order.assistant_technician = assist_emp
-		calculate_order_commissions(order)
+		with billed(TEST_REPAIR_PRICE):
+			calculate_order_commissions(order)
 
 		real_get_value = frappe.db.get_value
 		real_new_doc = frappe.new_doc
@@ -189,8 +196,8 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 
 		self.assertEqual(len(created_docs), 2)
 		by_emp = {d.employee: d for d in created_docs}
-		self.assertEqual(by_emp[lead_emp].amount, TEST_LABOUR_CHARGE * 25 / 100)
-		self.assertEqual(by_emp[assist_emp].amount, TEST_LABOUR_CHARGE * 5 / 100)
+		self.assertEqual(by_emp[lead_emp].amount, TEST_REPAIR_PRICE * 25 / 100)
+		self.assertEqual(by_emp[assist_emp].amount, TEST_REPAIR_PRICE * 5 / 100)
 		for doc in created_docs:
 			self.assertEqual(doc.overwrite_salary_structure_amount, 0)
 			self.assertEqual(doc.company, get_active_company())

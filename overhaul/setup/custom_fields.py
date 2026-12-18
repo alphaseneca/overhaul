@@ -23,6 +23,7 @@ CUSTOM_FIELDS = {
 	"Material Request": [_order_link("company")],
 	"Stock Entry": [_order_link("company")],
 	"Sales Invoice": [_order_link("customer")],
+	"Sales Invoice Item": [_order_link("item_code")],
 	"Item Group": [
 		{
 			"fieldname": "overhaul_section",
@@ -93,14 +94,14 @@ CUSTOM_FIELDS = {
 			"label": "Accepted Technician Commission %",
 			"fieldtype": "Percent",
 			"insert_after": "overhaul_commission_section",
-			"description": "Share of the labour charge for the primary technician who performs the repair.",
+			"description": "Share of the billed repair or service for the primary technician.",
 		},
 		{
 			"fieldname": "overhaul_assistant_technician_commission_percent",
 			"label": "Assistant Technician Commission %",
 			"fieldtype": "Percent",
 			"insert_after": "overhaul_accepted_technician_commission_percent",
-			"description": "Share of the labour charge for an assistant technician.",
+			"description": "Share of the billed repair or service for an assistant technician.",
 		},
 	],
 }

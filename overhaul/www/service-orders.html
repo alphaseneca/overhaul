@@ -25,7 +25,7 @@
 {% if order.costed %}
 <table class="table table-sm">
 	{% if order.front_desk_charge %}<tr><td>{{ _("Front desk charge") }}</td><td class="text-right">{{ frappe.utils.fmt_money(order.front_desk_charge) | e }}</td></tr>{% endif %}
-	<tr><td>{{ _("Service charge") }}</td><td class="text-right">{{ frappe.utils.fmt_money(order.labour_charge) | e }}</td></tr>
+	<tr><td>{{ order.charge_label | e }}</td><td class="text-right">{{ frappe.utils.fmt_money(order.charge) | e }}</td></tr>
 	{% for part in order.parts %}
 	<tr><td>{{ (part.item_name or part.item_code) | e }} &times; {{ part.qty | int }}</td><td class="text-right">{{ frappe.utils.fmt_money(part.qty * part.rate) | e }}</td></tr>
 	{% endfor %}

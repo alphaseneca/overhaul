@@ -49,8 +49,8 @@ def make_sales_invoice(orders):
 	income_account = frappe.get_cached_value("Company", company, "default_income_account")
 	front_desk_item = frappe.db.get_single_value("Overhaul Settings", "front_desk_charge_item")
 
-	def charge_line(item_code, label, rate, description):
-		row = {"qty": 1, "rate": rate, "description": description}
+	def charge_line(order, item_code, label, rate, description):
+		row = {"qty": 1, "rate": rate, "description": description, "overhaul_order": order.name}
 		if item_code:
 			row["item_code"] = item_code
 		else:
@@ -62,19 +62,18 @@ def make_sales_invoice(orders):
 		context = get_device_billing_context(order)
 		if order.front_desk_charge:
 			charge_line(
+				order,
 				front_desk_item,
 				_("Front Desk Charge"),
 				order.front_desk_charge,
 				_("{0}Front desk charge").format(prefix),
 			)
-		# An unrepaired device carries no labour charge, so the invoice shows none.
+		# An unrepaired device is not charged for the repair or service.
 		if not order.not_fixed_reason:
-			charge_line(
-				context["billing_item"],
-				context["label"],
-				order.labour_charge or 0,
-				_("{0}{1} - Labour Charge").format(prefix, context["label"]),
-			)
+			if not context["billing_item"]:
+				field = _("Default Repair Item") if order.order_type == "Repair" else _("Default Service Item")
+				frappe.throw(_("Set {0} on device {1} first.").format(field, order.device))
+			charge_line(order, context["billing_item"], context["label"], context["rate"], f"{prefix}{context['label']}")
 		for part in order.items:
 			if part.item_code:
 				invoice.append(
@@ -84,6 +83,7 @@ def make_sales_invoice(orders):
 						"qty": part.qty,
 						"rate": part.rate or 0,
 						"description": f"{prefix}{part.item_name or part.item_code}",
+						"overhaul_order": order.name,
 					},
 				)
 	return invoice

@@ -10,6 +10,7 @@ from frappe import _
 from frappe.utils import flt
 
 from overhaul.overhaul.permissions import get_website_customer
+from overhaul.overhaul.pricing import get_device_billing_context
 
 STAGES = (
 	("Received", ("Draft", "Open")),
@@ -79,8 +80,9 @@ def get_order(customer, name):
 		[
 			*ORDER_FIELDS,
 			"issue_description",
+			"order_type",
+			"not_fixed_reason",
 			"front_desk_charge",
-			"labour_charge",
 			"parts_total",
 			"total_amount",
 		],
@@ -94,6 +96,9 @@ def get_order(customer, name):
 	]
 	order.costed = order.workflow_state in COSTED_STATES
 	if order.costed:
+		charge = get_device_billing_context(order)
+		order.charge_label = charge["label"]
+		order.charge = 0 if order.not_fixed_reason else charge["rate"]
 		order.parts = frappe.get_all(
 			"Overhaul Order Item",
 			filters={"parenttype": "Overhaul Order", "parent": order.name, "item_code": ("is", "set")},
@@ -101,7 +106,7 @@ def get_order(customer, name):
 			order_by="idx",
 		)
 	else:
-		for field in ("front_desk_charge", "labour_charge", "parts_total", "total_amount"):
+		for field in ("front_desk_charge", "parts_total", "total_amount"):
 			order[field] = None
 	return order
 

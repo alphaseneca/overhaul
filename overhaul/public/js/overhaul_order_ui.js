@@ -217,22 +217,6 @@ overhaul.order_ui = {
 		}
 	},
 
-	update_labour_charge(frm) {
-		if (!frm.doc.device || !(frm.perm && frm.perm[1] && frm.perm[1].write)) return;
-		frappe.call({
-			method: "overhaul.overhaul.pricing.get_device_charge",
-			args: {
-				device: frm.doc.device,
-				order_type: frm.doc.order_type || "Repair",
-			},
-			callback(r) {
-				if (r.message && !frm.doc.labour_charge) {
-					frm.set_value("labour_charge", r.message.labour_charge || 0);
-				}
-			},
-		});
-	},
-
 	add_action_buttons(frm) {
 		const doc = frm.doc;
 		const state = doc.workflow_state;

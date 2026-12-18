@@ -1,15 +1,18 @@
 """Technician commission.
 
-The primary technician earns their Designation's direct rate on the labour charge,
+The primary technician earns their Designation's direct rate on the order's repair or service
+line as billed on its submitted Sales Invoice,
 an assistant the assisted rate. Commissions are paid through HRMS Additional Salary
 once the order reaches the configured state.
 """
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Sum
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
 from overhaul.overhaul.access import get_active_company
+from overhaul.overhaul.pricing import get_device_billing_context
 
 DEFAULT_SALARY_COMPONENT = "Service Commission"
 
@@ -42,6 +45,29 @@ def get_commission_rates_for_employee(employee):
 	return flt(direct), flt(assisted)
 
 
+def commission_base(order) -> float:
+	"""The order's repair or service line on its submitted Sales Invoice, in company currency."""
+	if order.not_fixed_reason or not order.sales_invoice:
+		return 0.0
+	if frappe.db.get_value("Sales Invoice", order.sales_invoice, "docstatus") != 1:
+		return 0.0
+	item = get_device_billing_context(order)["billing_item"]
+	if not item:
+		return 0.0
+	line = frappe.qb.DocType("Sales Invoice Item")
+	(total,) = (
+		frappe.qb.from_(line)
+		.select(Sum(line.base_net_amount))
+		.where(
+			(line.parent == order.sales_invoice)
+			& (line.overhaul_order == order.name)
+			& (line.item_code == item)
+		)
+		.run()[0]
+	)
+	return flt(total)
+
+
 def calculate_order_commissions(order):
 	"""Calculate and store direct and assisted commission amounts on the order."""
 	if not is_commission_enabled():
@@ -49,8 +75,8 @@ def calculate_order_commissions(order):
 		order.assistant_technician_commission = 0.0
 		return
 
-	labour_charge = flt(order.labour_charge)
-	if labour_charge <= 0:
+	billed = commission_base(order)
+	if billed <= 0:
 		order.accepted_technician_commission = 0.0
 		order.assistant_technician_commission = 0.0
 		return
@@ -58,13 +84,13 @@ def calculate_order_commissions(order):
 	primary_tech = order.get("accepted_technician")
 	if primary_tech:
 		direct_rate, _ = get_commission_rates_for_employee(primary_tech)
-		order.accepted_technician_commission = flt(labour_charge * (direct_rate / 100.0), 2)
+		order.accepted_technician_commission = flt(billed * (direct_rate / 100.0), 2)
 	else:
 		order.accepted_technician_commission = 0.0
 
 	if order.assistant_technician:
 		_, assisted_rate = get_commission_rates_for_employee(order.assistant_technician)
-		order.assistant_technician_commission = flt(labour_charge * (assisted_rate / 100.0), 2)
+		order.assistant_technician_commission = flt(billed * (assisted_rate / 100.0), 2)
 	else:
 		order.assistant_technician_commission = 0.0
 
@@ -77,7 +103,7 @@ def ensure_salary_component(component_name=None):
 		comp.salary_component = component
 		comp.salary_component_abbr = "SC"
 		comp.type = "Earning"
-		comp.description = _("Commission on repair and labour charges.")
+		comp.description = _("Commission on billed repairs and services.")
 		comp.insert(ignore_permissions=True)
 
 

@@ -13,7 +13,7 @@ TEST_COMPANY = "_Test Overhaul Company"
 TEST_ABBR = "_TOC"
 TEST_DEVICE_TYPE = "_Test Device Type"
 TEST_DEVICE_CATEGORY = "_Test Device Category"
-TEST_LABOUR_CHARGE = 1500
+TEST_REPAIR_PRICE = 1500
 TEST_ITEM_GROUP = "_Test Overhaul Items"
 SERVICE_ITEM = "_Test Repair Service"
 PART_ITEM = "_Test Spare Part"
@@ -132,11 +132,10 @@ def ensure_test_catalog():
 			"item_group": TEST_ITEM_GROUP,
 			"stock_uom": "Nos",
 			"is_stock_item": 0,
-			"standard_rate": TEST_LABOUR_CHARGE,
+			"standard_rate": TEST_REPAIR_PRICE,
 		},
 	)
-	if frappe.db.get_value("Item", SERVICE_ITEM, "standard_rate") != TEST_LABOUR_CHARGE:
-		frappe.db.set_value("Item", SERVICE_ITEM, "standard_rate", TEST_LABOUR_CHARGE)
+	set_item_rate(SERVICE_ITEM, TEST_REPAIR_PRICE, frappe.db.get_single_value("Selling Settings", "selling_price_list"))
 	_ensure(
 		"Item",
 		PART_ITEM,
@@ -214,7 +213,10 @@ def ensure_test_catalog():
 
 
 def set_parts_rate(item_code, rate):
-	price_list = frappe.db.get_single_value("Overhaul Settings", "parts_price_list")
+	set_item_rate(item_code, rate, frappe.db.get_single_value("Overhaul Settings", "parts_price_list"))
+
+
+def set_item_rate(item_code, rate, price_list):
 	name = frappe.db.get_value("Item Price", {"item_code": item_code, "price_list": price_list})
 	if name:
 		if frappe.db.get_value("Item Price", name, "price_list_rate") != rate:
@@ -297,7 +299,7 @@ def make_employee(
 	return emp_name
 
 
-# Test commission rates on Designation: (direct %, assisted %) on the labour charge.
+# Test commission rates on Designation: (direct %, assisted %) on the billed repair or service.
 DESIGNATION_RATES = {
 	"Electronics Technician I": (10, 3),
 	"Electronics Technician II": (15, 5),

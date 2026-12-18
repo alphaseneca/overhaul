@@ -100,7 +100,7 @@ def sync_total_logged_hours(order):
 
 def sync_work_log_commissions(order):
 	"""Compute permlevel-1 work-log commission fields server-side so callers cannot forge them."""
-	from overhaul.overhaul.commission import is_commission_enabled
+	from overhaul.overhaul.commission import commission_base, is_commission_enabled
 
 	if not is_commission_enabled():
 		for row in order.work_logs or []:
@@ -108,14 +108,15 @@ def sync_work_log_commissions(order):
 			row.commission_amount = 0
 		return
 
+	billed = commission_base(order)
 	for row in order.work_logs or []:
 		if not row.employee:
 			continue
 		is_assistant = bool(order.assistant_technician and row.employee == order.assistant_technician)
 		if not row.commission_rate:
 			row.commission_rate = _commission_rate_for_employee(row.employee, is_assistant=is_assistant)
-		if row.ended_at and order.labour_charge and row.commission_rate:
-			row.commission_amount = order.labour_charge * (row.commission_rate / 100)
+		if row.ended_at and billed and row.commission_rate:
+			row.commission_amount = billed * (row.commission_rate / 100)
 
 
 def end_work_log_session(order, open_row, work_description=None):

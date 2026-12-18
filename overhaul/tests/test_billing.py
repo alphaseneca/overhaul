@@ -1,6 +1,7 @@
 import frappe
 
 from overhaul.overhaul.batch_intake import add_device_to_batch, get_batch_units
+from overhaul.overhaul.commission import get_commission_rates_for_employee
 from overhaul.overhaul.delivery import create_batch_delivery_note, create_delivery_note
 from overhaul.overhaul.invoicing import create_batch_sales_invoice, create_sales_invoice
 from overhaul.overhaul.outcome import mark_not_fixed
@@ -10,7 +11,7 @@ from overhaul.tests.utils import (
 	PART_RATE,
 	SERVICE_ITEM,
 	TEST_DEVICE_TYPE,
-	TEST_LABOUR_CHARGE,
+	TEST_REPAIR_PRICE,
 	OverhaulTestCase,
 	company,
 	complete_repair,
@@ -108,8 +109,8 @@ class TestBatchAndBilling(OverhaulTestCase):
 		order.append("items", {"stock_action": "Request Material", "item_code": PART_ITEM, "qty": 2})
 		order.save()
 		self.assertEqual(
-			(order.front_desk_charge, order.labour_charge, order.parts_total, order.total_amount),
-			(200, TEST_LABOUR_CHARGE, 2 * PART_RATE, 200 + TEST_LABOUR_CHARGE + 2 * PART_RATE),
+			(order.front_desk_charge, order.parts_total, order.total_amount),
+			(200, 2 * PART_RATE, 200 + TEST_REPAIR_PRICE + 2 * PART_RATE),
 		)
 
 		self.assertRaises(frappe.ValidationError, create_sales_invoice, make_order().name)
@@ -122,7 +123,7 @@ class TestBatchAndBilling(OverhaulTestCase):
 			frappe.set_user("Administrator")
 
 		invoice = frappe.get_doc("Sales Invoice", create_sales_invoice(order.name))
-		self.assertEqual([row.rate for row in invoice.items], [200, TEST_LABOUR_CHARGE, PART_RATE])
+		self.assertEqual([row.rate for row in invoice.items], [200, TEST_REPAIR_PRICE, PART_RATE])
 		self.assertEqual(invoice.total, order.total_amount)
 		self.assertEqual(invoice.items[1].item_code, SERVICE_ITEM)
 
@@ -340,7 +341,24 @@ class TestNotFixed(OverhaulTestCase):
 			frappe.set_user("Administrator")
 		return frappe.get_doc("Overhaul Order", order.name)
 
-	def test_technician_marks_a_repair_unrepairable_and_it_is_billed_without_labour_charge(self):
+	def test_commission_follows_the_repair_line_as_billed(self):
+		# The price comes from the Item; a different price for one job is set on the invoice line.
+		order = complete_repair(make_order(), self.tech)
+		invoice = frappe.get_doc("Sales Invoice", create_sales_invoice(order.name))
+		repair = [row for row in invoice.items if row.item_code == SERVICE_ITEM]
+		self.assertEqual([(row.rate, row.overhaul_order) for row in repair], [(TEST_REPAIR_PRICE, order.name)])
+		repair[0].rate = 2000
+		invoice.save()
+		frappe.get_doc("Overhaul Order", order.name).save()
+		self.assertEqual(frappe.db.get_value("Overhaul Order", order.name, "accepted_technician_commission"), 0)
+		invoice.submit()
+		order = frappe.get_doc("Overhaul Order", order.name)
+		order.save()
+		rate = get_commission_rates_for_employee(self.tech_emp)[0]
+		self.assertTrue(rate)
+		self.assertEqual(order.accepted_technician_commission, 2000 * rate / 100)
+
+	def test_technician_marks_a_repair_unrepairable_and_it_is_billed_without_repair_charge(self):
 		order = make_order()
 		order.append("items", {"stock_action": "Request Material", "item_code": PART_ITEM, "qty": 1})
 		order.save()
@@ -365,12 +383,11 @@ class TestNotFixed(OverhaulTestCase):
 		self.assertEqual(order.workflow_state, "Unrepairable")
 		self.assertEqual(order.not_fixed_reason, "Not Economical")
 		self.assertTrue(all(row.ended_at for row in order.work_logs))
-		self.assertEqual((order.labour_charge, order.accepted_technician_commission), (0, 0))
+		self.assertEqual(order.accepted_technician_commission, 0)
 		self.assertEqual(order.accepted_technician, self.tech_emp)
 
 		order = transition(order, "Proceed to Billing", self.tech)
 		self.assertEqual(order.workflow_state, "Ready to Bill")
-		self.assertEqual(order.labour_charge, 0)
 		invoice = frappe.get_doc("Sales Invoice", create_sales_invoice(order.name))
 		self.assertEqual([row.rate for row in invoice.items], [200, PART_RATE])
 		self.assertEqual(invoice.total, order.total_amount)
