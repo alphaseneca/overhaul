@@ -17,12 +17,12 @@ def is_descendant(doctype: str, ancestor: str, node: str) -> bool:
 
 
 def validate_device_selection(order):
-	"""Ensure device is a leaf serviceable Item Group consistent with device_category."""
+	"""Ensure device is a leaf repair and service Item Group consistent with device_category."""
 	if not order.device:
 		return
 
 	if not is_device_group(order.device):
-		frappe.throw(_("{0} is not a serviceable device.").format(order.device))
+		frappe.throw(_("{0} is not a repair and service device.").format(order.device))
 	if frappe.db.get_value("Item Group", order.device, "is_group"):
 		frappe.throw(_("{0} is a category. Choose a specific device.").format(order.device))
 
@@ -30,7 +30,9 @@ def validate_device_selection(order):
 	if anc.get("device_category") and not order.device_category:
 		order.device_category = anc["device_category"]
 
-	if order.device_category and not is_descendant("Item Group", order.device_category, order.device):
+	if not order.device_category:
+		frappe.throw(_("Device {0} is not under a Device Category.").format(order.device))
+	if not is_descendant("Item Group", order.device_category, order.device):
 		frappe.throw(
 			_("Device {0} does not belong to category {1}").format(order.device, order.device_category)
 		)

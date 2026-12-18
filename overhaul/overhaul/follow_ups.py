@@ -1,4 +1,4 @@
-"""Follow-ups: after an order is delivered, and after a serviceable device is sold."""
+"""Follow-ups: after an order is delivered, and after a repair and service device is sold."""
 
 import frappe
 from frappe import _

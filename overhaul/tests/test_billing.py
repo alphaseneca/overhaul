@@ -10,7 +10,7 @@ from overhaul.tests.utils import (
 	PART_RATE,
 	SERVICE_ITEM,
 	TEST_DEVICE_TYPE,
-	TEST_SERVICE_CHARGE,
+	TEST_LABOUR_CHARGE,
 	OverhaulTestCase,
 	company,
 	complete_repair,
@@ -109,7 +109,7 @@ class TestBatchAndBilling(OverhaulTestCase):
 		order.save()
 		self.assertEqual(
 			(order.front_desk_charge, order.labour_charge, order.parts_total, order.total_amount),
-			(200, TEST_SERVICE_CHARGE, 2 * PART_RATE, 200 + TEST_SERVICE_CHARGE + 2 * PART_RATE),
+			(200, TEST_LABOUR_CHARGE, 2 * PART_RATE, 200 + TEST_LABOUR_CHARGE + 2 * PART_RATE),
 		)
 
 		self.assertRaises(frappe.ValidationError, create_sales_invoice, make_order().name)
@@ -122,7 +122,7 @@ class TestBatchAndBilling(OverhaulTestCase):
 			frappe.set_user("Administrator")
 
 		invoice = frappe.get_doc("Sales Invoice", create_sales_invoice(order.name))
-		self.assertEqual([row.rate for row in invoice.items], [200, TEST_SERVICE_CHARGE, PART_RATE])
+		self.assertEqual([row.rate for row in invoice.items], [200, TEST_LABOUR_CHARGE, PART_RATE])
 		self.assertEqual(invoice.total, order.total_amount)
 		self.assertEqual(invoice.items[1].item_code, SERVICE_ITEM)
 

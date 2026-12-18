@@ -26,7 +26,7 @@ from overhaul.tests.utils import (
 	PART_ITEM,
 	SERVICE_ITEM,
 	TEST_DEVICE_TYPE,
-	TEST_SERVICE_CHARGE,
+	TEST_LABOUR_CHARGE,
 	OverhaulTestCase,
 	log_work,
 	make_address,
@@ -499,7 +499,7 @@ class TestRBAC(PersonaTestCase):
 				}
 			).insert(ignore_permissions=True, ignore_links=True)
 			self.assertEqual((order.customer, order.intake_source), (website_cust, "Website"))
-			self.assertEqual(order.labour_charge, TEST_SERVICE_CHARGE)
+			self.assertEqual(order.labour_charge, TEST_LABOUR_CHARGE)
 			self.assertIsNone(order.delivered_at)
 			self.assertEqual(order.followup_completed, 0)
 			self.assertIsNone(order.followup_date)

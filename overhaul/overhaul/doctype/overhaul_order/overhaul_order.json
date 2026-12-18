@@ -253,7 +253,8 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Device Category",
-   "options": "Item Group"
+   "options": "Item Group",
+   "mandatory_depends_on": "eval:!doc.is_batch"
   },
   {
    "depends_on": "eval:!doc.is_batch",
@@ -262,7 +263,8 @@
    "in_list_view": 1,
    "label": "Device",
    "mandatory_depends_on": "eval:!doc.is_batch",
-   "options": "Item Group"
+   "options": "Item Group",
+   "read_only_depends_on": "eval:!doc.device_category"
   },
   {
    "depends_on": "eval:!doc.is_batch",

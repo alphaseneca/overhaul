@@ -29,6 +29,7 @@ portal_menu_items = [
 update_website_context = "overhaul.overhaul.permissions.limit_order_web_form"
 
 app_include_js = "overhaul.bundle.js"
+doctype_js = {"Item Group": "public/js/item_group.js"}
 app_include_css = "overhaul.bundle.css"
 
 jinja = {

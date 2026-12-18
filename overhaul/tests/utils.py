@@ -12,7 +12,8 @@ from frappe.utils import getdate, nowdate
 TEST_COMPANY = "_Test Overhaul Company"
 TEST_ABBR = "_TOC"
 TEST_DEVICE_TYPE = "_Test Device Type"
-TEST_SERVICE_CHARGE = 1500
+TEST_DEVICE_CATEGORY = "_Test Device Category"
+TEST_LABOUR_CHARGE = 1500
 TEST_ITEM_GROUP = "_Test Overhaul Items"
 SERVICE_ITEM = "_Test Repair Service"
 PART_ITEM = "_Test Spare Part"
@@ -131,11 +132,11 @@ def ensure_test_catalog():
 			"item_group": TEST_ITEM_GROUP,
 			"stock_uom": "Nos",
 			"is_stock_item": 0,
-			"standard_rate": TEST_SERVICE_CHARGE,
+			"standard_rate": TEST_LABOUR_CHARGE,
 		},
 	)
-	if frappe.db.get_value("Item", SERVICE_ITEM, "standard_rate") != TEST_SERVICE_CHARGE:
-		frappe.db.set_value("Item", SERVICE_ITEM, "standard_rate", TEST_SERVICE_CHARGE)
+	if frappe.db.get_value("Item", SERVICE_ITEM, "standard_rate") != TEST_LABOUR_CHARGE:
+		frappe.db.set_value("Item", SERVICE_ITEM, "standard_rate", TEST_LABOUR_CHARGE)
 	_ensure(
 		"Item",
 		PART_ITEM,
@@ -156,10 +157,25 @@ def ensure_test_catalog():
 	set_parts_rate(PART_ITEM, PART_RATE)
 	_ensure(
 		"Item Group",
+		TEST_DEVICE_CATEGORY,
+		{
+			"item_group_name": TEST_DEVICE_CATEGORY,
+			"parent_item_group": "All Item Groups",
+			"is_group": 1,
+			"overhaul_device": 1,
+		},
+	)
+	if frappe.db.get_value("Item Group", TEST_DEVICE_TYPE, "parent_item_group") not in (None, TEST_DEVICE_CATEGORY):
+		# Sites made before devices needed a category hold the test device at the top.
+		device = frappe.get_doc("Item Group", TEST_DEVICE_TYPE)
+		device.parent_item_group = TEST_DEVICE_CATEGORY
+		device.save()
+	_ensure(
+		"Item Group",
 		TEST_DEVICE_TYPE,
 		{
 			"item_group_name": TEST_DEVICE_TYPE,
-			"parent_item_group": "All Item Groups",
+			"parent_item_group": TEST_DEVICE_CATEGORY,
 			"overhaul_device": 1,
 			"overhaul_repair_item": SERVICE_ITEM,
 			"overhaul_service_item": SERVICE_ITEM,

@@ -67,7 +67,7 @@ const overhaul_setup_form = () => {
 		{},
 		true
 	);
-	// Only serviceable device groups, never parts or other stock groups.
+	// Only repair and service device groups, never parts or other stock groups.
 	overhaul_options("device", "Item Group", "overhaul.overhaul.queries.device_query", {});
 };
 

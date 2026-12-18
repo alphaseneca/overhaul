@@ -1,7 +1,9 @@
-"""Register customer devices when serialised items of a serviceable Item Group are sold."""
+"""Register customer devices when serialised items of a repair and service Item Group are sold."""
 
 import frappe
 from frappe.utils import add_days, cint, getdate
+
+from overhaul.overhaul.queries import _get_device_category_ancestry
 
 
 def _get_val(obj, key, default=None):
@@ -21,7 +23,7 @@ def _bulk_map(doctype, names, fields, key="name"):
 
 
 def on_sales_document_submit(doc, method=None):
-	"""Auto-register Overhaul Customer Devices when serialized items in serviceable Item Groups are sold."""
+	"""Auto-register Overhaul Customer Devices when serialized items in repair and service Item Groups are sold."""
 	if cint(_get_val(doc, "is_return")):
 		return
 
@@ -96,6 +98,10 @@ def on_sales_document_submit(doc, method=None):
 	serial_docs = _bulk_map("Serial No", all_serials, ["name", "warranty_expiry_date"])
 
 	for item, item_code, item_group, item_meta, ig_fields, serial_nos in prepared:
+		# A Customer Device needs a Device Category; a device outside every category is not registered,
+		# so the sale still goes through.
+		if not _get_device_category_ancestry(item_group).get("device_category"):
+			continue
 		item_warranty_days = cint(item_meta.get("warranty_period")) or 0
 		item_brand = item_meta.get("brand")
 		item_name = _get_val(item, "item_name") or item_meta.get("item_name") or item_code

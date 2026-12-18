@@ -10,7 +10,7 @@ from overhaul.tests.utils import (
 	DESIGNATION_RATES,
 	SERVICE_ITEM,
 	TEST_DEVICE_TYPE,
-	TEST_SERVICE_CHARGE,
+	TEST_LABOUR_CHARGE,
 	OverhaulTestCase,
 	complete_repair,
 	log_work,
@@ -36,7 +36,7 @@ class TestOverhaulOrder(OverhaulTestCase):
 		self.assertRegex(order.order_id, r"^OH\d{6}\d{4}$")
 		self.assertEqual(order.batch_order_id, order.order_id)
 		self.assertEqual((order.unit_number, order.total_units), ("0x1", 1))
-		self.assertEqual((order.labour_charge, order.workflow_state), (TEST_SERVICE_CHARGE, "Draft"))
+		self.assertEqual((order.labour_charge, order.workflow_state), (TEST_LABOUR_CHARGE, "Draft"))
 		self.assertTrue(order.customer_address)
 
 		# Post-insert identity fields cannot be modified.
@@ -100,7 +100,7 @@ class TestOverhaulOrder(OverhaulTestCase):
 			customer=device.customer, customer_device=device.name, device=other_group, labour_charge=0
 		)
 		self.assertEqual(order.device, TEST_DEVICE_TYPE)
-		self.assertEqual(order.labour_charge, TEST_SERVICE_CHARGE)
+		self.assertEqual(order.labour_charge, TEST_LABOUR_CHARGE)
 
 		frappe.db.set_value("Item Group", TEST_DEVICE_TYPE, "overhaul_service_item", SERVICE_ITEM)
 		svc_order = make_order(order_type="Service")

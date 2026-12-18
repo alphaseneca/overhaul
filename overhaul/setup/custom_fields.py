@@ -28,6 +28,8 @@ CUSTOM_FIELDS = {
 			"fieldname": "overhaul_section",
 			"label": "Overhaul Repair and Service",
 			"fieldtype": "Section Break",
+			# The root group holds every group; it is never a device or a category.
+			"depends_on": "eval:doc.parent_item_group",
 			"insert_after": "image",
 			"collapsible": 1,
 		},

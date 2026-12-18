@@ -21,10 +21,12 @@ Everything below is set in the desk; nothing requires a code change.
 
 1. **Devices** are ERPNext **Item Groups** ticked *Repair and Service Device*. Groups
    are categories; leaf groups are devices. Each leaf device picks a **Default
-   Repair Item** and **Default Service Item**, whose standard rate is the default
-   charge.
-   A group created under a device category is ticked automatically. Parts and
-   other stock groups stay unticked and never appear as devices.
+   Repair Item** and **Default Service Item** from the Items of that group
+   (Oven: Oven Repair, Oven Servicing), whose standard rate is the default
+   charge. A **Device Category** must be chosen before the **Device** on an order.
+   A group created under a device category is ticked automatically. A device group
+   may hold other Items too, such as ovens for sale or oven parts; only the two
+   chosen Items are charged for repair and service.
 2. **Brands** are ERPNext's own Brand list (Stock > Brand), shared with Items.
    A brand needs no Item: Sales User and Maintenance Manager add a new one
    straight from the order's Brand field.
