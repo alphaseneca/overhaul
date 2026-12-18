@@ -26,7 +26,6 @@
  "print_format_builder_beta": 0,
  "print_format_type": "Jinja",
  "printer_language": "ESC/POS",
- "raw_commands": "{{ escpos_receipt(service_receipt_blocks(doc)) }}",
  "raw_printing": 1,
- "standard": "Yes"
+ "standard": "No"
 }

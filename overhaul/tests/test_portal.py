@@ -90,8 +90,3 @@ class TestMyAccountPages(OverhaulTestCase):
 		self.assertIn("My Devices", get_response_content("my-devices"))
 		self.assertIn("Outstanding", get_response_content("account-summary"))
 
-		frappe.set_user("Administrator")
-		for print_format in ("Overhaul Service Receipt", "Overhaul Device Sticker"):
-			html = frappe.get_print("Overhaul Order", order.name, print_format=print_format)
-			self.assertNotIn("<script>alert", html, print_format)
-			self.assertNotIn("<svg onload", html, print_format)

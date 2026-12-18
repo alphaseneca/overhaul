@@ -19,7 +19,6 @@
  "print_format_builder_beta": 0,
  "print_format_type": "Jinja",
  "printer_language": "TSPL",
- "raw_commands": "{{ tspl_label(device_sticker_label(doc)) }}",
  "raw_printing": 1,
- "standard": "Yes"
+ "standard": "No"
 }

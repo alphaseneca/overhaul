@@ -1,0 +1,40 @@
+{% set company = frappe.db.get_single_value("Global Defaults", "default_company") or "" -%}
+{% set phone = frappe.db.get_value("Company", company, "phone_no") if company else "" -%}
+{% set order_id = doc.order_id or doc.name -%}
+{{ escpos("init") }}
+{{ escpos("center", "bold", "double") }}{{ escpos_lines(company or _("Service Receipt"), 24) | join("\n") }}{{ escpos("normal", "bold_off") }}
+{% for line in escpos_lines(phone) -%}
+{{ escpos("center") }}{{ line }}
+{% endfor -%}
+{{ escpos("center", "bold") }}{{ _("Service Receipt") }}{{ escpos("bold_off") }}
+{{ escpos("center") }}{{ escpos_barcode(order_id) }}
+{{ escpos("left") }}------------------------------------------------
+{{ escpos("left") }}{{ escpos_pair(_("Order ID:"), order_id) }}
+{{ escpos("left") }}{{ escpos_pair(_("Intake Date:"), doc.get_formatted("intake_date")) }}
+{{ escpos("left") }}{{ escpos_pair(_("Customer:"), doc.customer_name) }}
+{% set order_type = [doc.order_type, doc.service_mode] | select | join(" - ") -%}
+{% if order_type -%}
+{{ escpos("left") }}{{ escpos_pair(_("Order Type:"), order_type) }}
+{% endif -%}
+{{ escpos("left") }}------------------------------------------------
+{{ escpos("left", "bold") }}{{ _("Device") }}{{ escpos("bold_off") }}
+{{ escpos("left") }}{{ escpos_pair(_("Device:"), doc.device) }}
+{% for label, value in [(_("Brand:"), doc.brand), (_("Model:"), doc.model), (_("Serial No:"), doc.serial_no)] if value -%}
+{{ escpos("left") }}{{ escpos_pair(label, value) }}
+{% endfor -%}
+{% if doc.issue_description -%}
+{{ escpos("left") }}------------------------------------------------
+{{ escpos("left", "bold") }}{{ _("Reported Issue") }}{{ escpos("bold_off") }}
+{% for line in escpos_lines(doc.issue_description) -%}
+{{ escpos("left") }}{{ line }}
+{% endfor -%}
+{% endif -%}
+{% if doc.front_desk_charge -%}
+{{ escpos("left") }}------------------------------------------------
+{{ escpos("left", "bold") }}{{ escpos_pair(_("Front Desk Charge"), printable_money(doc.front_desk_charge, frappe.db.get_default("currency"))) }}{{ escpos("bold_off") }}
+{% endif -%}
+{{ escpos("left") }}------------------------------------------------
+{% for line in escpos_lines(_("Please keep this receipt and bring it when you collect your device.")) -%}
+{{ escpos("center") }}{{ line }}
+{% endfor -%}
+{{ escpos("cut") }}

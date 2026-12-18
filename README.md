@@ -29,10 +29,8 @@ does not depend on any other custom app.
   here, so any courier or payment app can work from them.
 - **Notifications**: desk bell, SMS and email through Frappe
   Notifications that the business edits; phone push through Frappe's relay.
-- **Print formats**: an 80 mm service receipt and a 60 × 40 mm device sticker
-  with the order's barcode and a company contact QR code, edited in the desk.
-  With Printer Integration, the same receipt and sticker print on receipt and
-  label printers.
+- **Print formats**: with Printer Integration, an 80 mm ESC/POS service receipt and a
+  60 × 40 mm TSPL device sticker with the order's barcode and a company contact QR code.
 - **Website access for customers**: users listed in a Customer's Portal Users tab
   file service requests, see their registered devices, and track their orders and
   balance.

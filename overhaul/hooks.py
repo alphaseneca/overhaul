@@ -32,15 +32,7 @@ app_include_js = "overhaul.bundle.js"
 doctype_js = {"Item Group": "public/js/item_group.js"}
 app_include_css = "overhaul.bundle.css"
 
-jinja = {
-	"methods": [
-		"overhaul.overhaul.service_receipt.service_receipt_blocks",
-		"overhaul.overhaul.device_sticker.device_sticker_label",
-		"overhaul.overhaul.device_sticker.device_sticker_context",
-	]
-}
-
-# Printer command formats render with Printer Integration's Jinja methods; it installs them while it is installed.
+# Printer command formats use Printer Integration's Jinja helpers; it installs them while it is installed.
 printer_integration_command_print_formats = ["overhaul/command_print_format"]
 
 

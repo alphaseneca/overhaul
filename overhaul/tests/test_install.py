@@ -39,8 +39,6 @@ class TestInstall(OverhaulTestCase):
 			)
 		for dt in ("Overhaul Order Item", "Overhaul Release Log", "Overhaul Work Log"):
 			self.assertEqual(frappe.get_meta(dt).permissions, [])
-		for pf in ("Overhaul Device Sticker", "Overhaul Service Receipt"):
-			self.assertEqual(frappe.db.get_value("Print Format", pf, "standard"), "Yes")
 
 		self.assertTrue(frappe.db.exists("Employee Group", IN_HOUSE_GROUP))
 		self.assertTrue(frappe.db.exists("Employee Group", ON_SITE_GROUP))

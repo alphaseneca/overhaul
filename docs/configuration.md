@@ -145,27 +145,19 @@ relay is enabled:
 
 ## Print formats
 
-Overhaul installs these print formats for Overhaul Order. They are HTML print
-formats, the kind ERPNext uses for its own POS receipt, because Frappe's Print
-Format Editor cannot yet print on receipt rolls (it offers A4, A5, A3, Letter,
-Legal and Tabloid only). A business edits them in **Print Format** (the HTML and
-CSS fields); edits are kept when Overhaul is updated.
+Overhaul installs these printer command formats for Overhaul Order while Printer Integration is
+installed. Printer Integration writes their commands and sends them to the printer.
 
-| Print format | Paper | For |
+| Print format | Printer | For |
 |---|---|---|
-| Overhaul Service Receipt | Receipt 80 mm | Given to the customer at intake: company name and phone, barcode of the order ID, order and device details, reported issue, front desk charge |
-| Overhaul Device Sticker | Label 60 × 40 mm | Stuck on the device: company name and phones, customer, device and brand, intake date and time, a Technical Support QR code with the company's contact card, barcode of the order ID |
-| Overhaul Service Receipt ESC POS | Receipt 80 mm (ESC/POS) | The same receipt as receipt printer commands |
-| Overhaul Device Sticker TSPL | Label 60 × 40 mm (TSPL) | The same sticker as label printer commands |
+| Overhaul Service Receipt ESC POS | Receipt 80 mm (ESC/POS) | Given to the customer at intake: company name and phone, barcode of the order ID, order and device details, reported issue, front desk charge |
+| Overhaul Device Sticker TSPL | Label 60 × 40 mm (TSPL) | Stuck on the device: company name and phones, customer, device and brand, intake date and time, a Technical Support QR code with the company's contact card, barcode of the order ID |
 
-The printer command formats are installed only while Printer Integration is installed: it writes
-their printer commands and sends them to the printer.
+They print the default company (Global Defaults) and use no Letter Head.
 
-They print the default company (Global Defaults) themselves and use no Letter
-Head, so a Letter Head chosen in the print view has no effect on them. The
-page is as long as the content. To design a receipt in the Print Format Editor
-instead, create a new format there once it offers receipt sizes and make it the
-default in **Customize Form > Default Print Format**.
+Their **Raw Commands** are the printer's own commands (ESC/POS, or TSPL in dots at 203 dpi), so a
+business changes the text, positions and fonts in **Print Format**. They are created once; an update
+of Overhaul never overwrites them. Printer Integration's README lists the helpers they use.
 
 The QR code on the device sticker is a contact card (vCard) that a phone saves
 as a contact. It holds only the default company's name and phone numbers (the

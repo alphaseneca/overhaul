@@ -1,0 +1,46 @@
+{# 60 x 40 mm at 203 dpi (8 dots per mm), 2 mm margins. Left lane x 16, 290 dots wide; rule at x 316;
+right lane x 328, 136 dots wide for the contact QR code; order ID barcode across the bottom. -#}
+{% set contact = company_contact() -%}
+{% set order_id = doc.order_id or doc.name -%}
+{% set intake = frappe.utils.format_date(doc.intake_date) if doc.intake_date else "" -%}
+{% if intake and frappe.utils.getdate(doc.creation) == frappe.utils.getdate(doc.intake_date) -%}
+{% set intake = intake ~ " " ~ frappe.utils.format_time(doc.creation, "HH:mm") -%}
+{% endif -%}
+{# Device and brand print in one font: font 1 when either needs it. -#}
+{% set device_font = "1" if "1" in [tspl_font(doc.device, ["2", "1"], 290), tspl_font(doc.brand, ["2", "1"], 290)] else "2" -%}
+{# Each line: text, fonts largest first, most lines, gap above it. -#}
+{% set lines = [
+	(contact.name, ["3", "2"], 2, 0),
+	(contact.phones[:2] | join(" / "), ["1"], 1, 4),
+	(doc.customer_name, ["3", "2"], 2, 10),
+	(doc.device, [device_font], 1, 6),
+	(doc.brand, [device_font], 1, 2),
+	(intake, ["2", "1"], 1, 4),
+] -%}
+{% set height = {"1": 12, "2": 20, "3": 24, "4": 32} -%}
+{% set y = namespace(at=16) -%}
+SIZE 60 mm,40 mm
+GAP 3 mm,0 mm
+DIRECTION 0
+DENSITY 8
+CLS
+BAR 316,16,2,200
+{% for text, fonts, max_lines, gap in lines if tspl_text(text) -%}
+{% set font = tspl_font(text, fonts, 290) -%}
+{% set y.at = y.at + gap -%}
+{% for line in tspl_lines(text, font, 290, max_lines) -%}
+TEXT 16,{{ y.at }},"{{ font }}",0,1,1,"{{ line }}"
+{% set y.at = y.at + height[font] + 2 -%}
+{% endfor -%}
+{% endfor -%}
+{% set caption = tspl_lines(_("Technical Support"), "1", 136, 2) -%}
+{% set qr = tspl_qr(vcard(contact), 136) -%}
+{% set qr_y = 16 + (200 - qr.size - 6 - caption | length * 22) // 2 -%}
+QRCODE {{ 328 + (136 - qr.size) // 2 }},{{ qr_y }},{{ qr.ecc }},{{ qr.cell }},A,0,M2,"{{ qr.data }}"
+{% for line in caption -%}
+TEXT {{ tspl_center(line, "1", 328, 136) }},{{ qr_y + qr.size + 6 + loop.index0 * 22 }},"1",0,1,2,"{{ line }}"
+{% endfor -%}
+{% set code = tspl_barcode(order_id, 448) -%}
+BARCODE {{ 16 + code.offset }},228,"128",48,0,0,{{ code.narrow }},{{ code.narrow * 2 }},"{{ code.value }}"
+TEXT {{ tspl_center(code.value, "2", 16, 448) }},284,"2",0,1,1,"{{ code.value }}"
+PRINT 1
