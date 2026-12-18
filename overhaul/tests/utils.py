@@ -165,7 +165,10 @@ def ensure_test_catalog():
 			"overhaul_device": 1,
 		},
 	)
-	if frappe.db.get_value("Item Group", TEST_DEVICE_TYPE, "parent_item_group") not in (None, TEST_DEVICE_CATEGORY):
+	if frappe.db.get_value("Item Group", TEST_DEVICE_TYPE, "parent_item_group") not in (
+		None,
+		TEST_DEVICE_CATEGORY,
+	):
 		# Sites made before devices needed a category hold the test device at the top.
 		device = frappe.get_doc("Item Group", TEST_DEVICE_TYPE)
 		device.parent_item_group = TEST_DEVICE_CATEGORY

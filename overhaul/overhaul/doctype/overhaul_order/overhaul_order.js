@@ -218,8 +218,7 @@ frappe.ui.form.on("Overhaul Batch Unit", {
 					updates.push(
 						frappe.model.set_value(cdt, cdn, "device_category", r.device_category)
 					);
-				if (r.device)
-					updates.push(frappe.model.set_value(cdt, cdn, "device", r.device));
+				if (r.device) updates.push(frappe.model.set_value(cdt, cdn, "device", r.device));
 				if (r.brand) updates.push(frappe.model.set_value(cdt, cdn, "brand", r.brand));
 				if (r.model_name)
 					updates.push(frappe.model.set_value(cdt, cdn, "model", r.model_name));

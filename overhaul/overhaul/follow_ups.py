@@ -289,7 +289,7 @@ def book_on_site_service(device_name: str) -> dict:
 			"order_type": "Service",
 			"service_mode": "On-Site",
 			"customer_address": address,
-						"issue_description": _("Routine maintenance for serial {0}").format(device.serial_number or "-"),
+			"issue_description": _("Routine maintenance for serial {0}").format(device.serial_number or "-"),
 		}
 	)
 	order.insert()

@@ -42,7 +42,10 @@ class TestCommissionAndFollowUps(OverhaulTestCase):
 	def setUp(self):
 		self.customer = make_customer()
 		ensure_test_catalog()
-		if frappe.db.get_value("Item Group", DEVICE_GROUP, "parent_item_group") not in (None, TEST_DEVICE_CATEGORY):
+		if frappe.db.get_value("Item Group", DEVICE_GROUP, "parent_item_group") not in (
+			None,
+			TEST_DEVICE_CATEGORY,
+		):
 			frappe.db.delete("Item Group", DEVICE_GROUP)
 			frappe.db.delete("Item", {"item_group": DEVICE_GROUP})
 		if not frappe.db.exists("Item Group", DEVICE_GROUP):
