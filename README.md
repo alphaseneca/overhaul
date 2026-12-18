@@ -11,7 +11,8 @@ does not depend on any other custom app.
 ## Features
 
 - **Intake**: Repair or Service orders, In-House or On-Site, with a device
-  catalogue (category > sub-category > device) and a service catalogue.
+  catalogue (Device Category > Device, both ERPNext Item Groups); each device is billed
+  with its own "<device> - Repairing" and "<device> - Servicing" Items.
 - **Batches**: tick *Batch Intake* on a new order to book up to 15 units at
   once under one batch id, numbered `0x1`..`0xF`, invoiced and delivered
   together or one by one.
