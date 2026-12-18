@@ -304,7 +304,6 @@ class TestRBAC(PersonaTestCase):
 		finally:
 			frappe.set_user("Administrator")
 
-
 	def test_order_links_and_notifications_security(self):
 		order = make_order()
 		other_cust = make_customer("_Test Other Audit Customer")

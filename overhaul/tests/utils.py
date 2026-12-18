@@ -135,7 +135,9 @@ def ensure_test_catalog():
 			"standard_rate": TEST_REPAIR_PRICE,
 		},
 	)
-	set_item_rate(SERVICE_ITEM, TEST_REPAIR_PRICE, frappe.db.get_single_value("Selling Settings", "selling_price_list"))
+	set_item_rate(
+		SERVICE_ITEM, TEST_REPAIR_PRICE, frappe.db.get_single_value("Selling Settings", "selling_price_list")
+	)
 	_ensure(
 		"Item",
 		PART_ITEM,

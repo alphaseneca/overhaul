@@ -96,9 +96,7 @@ class TestOverhaulOrder(OverhaulTestCase):
 		).insert()
 
 		# Stale device on order is overwritten from customer_device before validation.
-		order = make_order(
-			customer=device.customer, customer_device=device.name, device=other_group
-		)
+		order = make_order(customer=device.customer, customer_device=device.name, device=other_group)
 		self.assertEqual(order.device, TEST_DEVICE_TYPE)
 
 		frappe.db.set_value("Item Group", TEST_DEVICE_TYPE, "overhaul_service_item", SERVICE_ITEM)

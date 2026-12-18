@@ -274,9 +274,7 @@ def book_on_site_service(device_name: str) -> dict:
 	if not device.device:
 		frappe.throw(_("Customer device {0} has no Device").format(device.name))
 
-	ctx = get_device_billing_context(
-		frappe._dict(device=device.device, order_type="Service")
-	)
+	ctx = get_device_billing_context(frappe._dict(device=device.device, order_type="Service"))
 	if not ctx.get("billing_item"):
 		frappe.throw(_("No Default Service Item is set for device {0}").format(device.device))
 

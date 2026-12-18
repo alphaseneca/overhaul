@@ -71,9 +71,17 @@ def make_sales_invoice(orders):
 		# An unrepaired device is not charged for the repair or service.
 		if not order.not_fixed_reason:
 			if not context["billing_item"]:
-				field = _("Default Repair Item") if order.order_type == "Repair" else _("Default Service Item")
+				field = (
+					_("Default Repair Item") if order.order_type == "Repair" else _("Default Service Item")
+				)
 				frappe.throw(_("Set {0} on device {1} first.").format(field, order.device))
-			charge_line(order, context["billing_item"], context["label"], context["rate"], f"{prefix}{context['label']}")
+			charge_line(
+				order,
+				context["billing_item"],
+				context["label"],
+				context["rate"],
+				f"{prefix}{context['label']}",
+			)
 		for part in order.items:
 			if part.item_code:
 				invoice.append(

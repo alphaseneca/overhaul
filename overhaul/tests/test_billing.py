@@ -346,11 +346,15 @@ class TestNotFixed(OverhaulTestCase):
 		order = complete_repair(make_order(), self.tech)
 		invoice = frappe.get_doc("Sales Invoice", create_sales_invoice(order.name))
 		repair = [row for row in invoice.items if row.item_code == SERVICE_ITEM]
-		self.assertEqual([(row.rate, row.overhaul_order) for row in repair], [(TEST_REPAIR_PRICE, order.name)])
+		self.assertEqual(
+			[(row.rate, row.overhaul_order) for row in repair], [(TEST_REPAIR_PRICE, order.name)]
+		)
 		repair[0].rate = 2000
 		invoice.save()
 		frappe.get_doc("Overhaul Order", order.name).save()
-		self.assertEqual(frappe.db.get_value("Overhaul Order", order.name, "accepted_technician_commission"), 0)
+		self.assertEqual(
+			frappe.db.get_value("Overhaul Order", order.name, "accepted_technician_commission"), 0
+		)
 		invoice.submit()
 		order = frappe.get_doc("Overhaul Order", order.name)
 		order.save()

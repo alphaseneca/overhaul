@@ -8,7 +8,11 @@ from frappe.utils import flt
 def get_device_billing_context(order):
 	"""The device's Default Repair Item (repair orders) or Default Service Item, and its price."""
 	device = order.get("device")
-	field = "overhaul_repair_item" if (order.get("order_type") or "Repair") == "Repair" else "overhaul_service_item"
+	field = (
+		"overhaul_repair_item"
+		if (order.get("order_type") or "Repair") == "Repair"
+		else "overhaul_service_item"
+	)
 	billing_item = frappe.db.get_value("Item Group", device, field) if device else None
 	label = frappe.db.get_value("Item", billing_item, "item_name") if billing_item else None
 	return {
