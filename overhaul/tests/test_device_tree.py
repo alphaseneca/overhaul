@@ -221,3 +221,42 @@ class TestDeviceItems(OverhaulTestCase):
 		group.save()
 		self.assertEqual(frappe.db.get_value("Item Group", name, "overhaul_device"), 1)
 		self.assertEqual(frappe.db.count("Item", {"item_group": name}), 2)
+
+
+class TestDeviceChanges(OverhaulTestCase):
+	def _device(self, name):
+		ensure_test_catalog()
+		for stale in (name, f"{name} 2"):
+			frappe.db.delete("Item", {"item_group": stale})
+			frappe.db.delete("Item", {"item_name": ["like", f"{stale} - %"]})
+			frappe.db.delete("Item Group", stale)
+		return frappe.get_doc(
+			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": TEST_DEVICE_CATEGORY}
+		).insert()
+
+	def test_renaming_a_device_renames_its_items(self):
+		self._device("_Test Renamed Oven")
+		frappe.rename_doc("Item Group", "_Test Renamed Oven", "_Test Renamed Oven 2")
+		self.assertEqual(
+			sorted(frappe.get_all("Item", filters={"item_group": "_Test Renamed Oven 2"}, pluck="item_name")),
+			["_Test Renamed Oven 2 - Repairing", "_Test Renamed Oven 2 - Servicing"],
+		)
+		group = frappe.get_doc("Item Group", "_Test Renamed Oven 2")
+		self.assertEqual(
+			frappe.db.get_value("Item", group.overhaul_repair_item, "item_name"),
+			"_Test Renamed Oven 2 - Repairing",
+		)
+
+	def test_a_device_turned_into_a_category_disables_its_items(self):
+		group = self._device("_Test Grown Oven")
+		group.is_group = 1
+		group.save()
+		self.assertEqual(
+			frappe.get_all("Item", filters={"item_group": "_Test Grown Oven"}, pluck="disabled"), [1, 1]
+		)
+		group.reload()
+		group.is_group = 0
+		group.save()
+		self.assertEqual(
+			frappe.get_all("Item", filters={"item_group": "_Test Grown Oven"}, pluck="disabled"), [0, 0]
+		)

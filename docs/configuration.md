@@ -30,7 +30,8 @@ Everything below is set in the desk; nothing requires a code change.
    group gets no Items, and ticking it later and saving creates them then. The tick follows the
    tree: saving a ticked category ticks every group under it, and a group made or moved under a
    ticked category is ticked too. Unticking a category unticks the groups under it. An unticked
-   device's two Items are disabled, not deleted, and are enabled again when it is ticked again. Categories (groups
+   device's two Items are disabled, not deleted, and are enabled again when it is ticked again. Renaming a device renames its two Items; turning
+   a device into a category (Is Group) disables them. Categories (groups
    that hold other groups) get none. Give each a price: on the Item, Connections > Item Price > +, Price List
    *Standard Selling* (Selling Settings' default), Rate.
    A group created under a device category is ticked automatically. A device group

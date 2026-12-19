@@ -95,6 +95,7 @@ doc_events = {
 	"Item Group": {
 		"validate": "overhaul.overhaul.device_catalogue.inherit_device_flag",
 		"on_update": "overhaul.overhaul.device_catalogue.sync_device",
+		"after_rename": "overhaul.overhaul.device_catalogue.rename_device_items",
 	},
 	"ToDo": {
 		"validate": "overhaul.overhaul.assignment.keep_technician_todo",

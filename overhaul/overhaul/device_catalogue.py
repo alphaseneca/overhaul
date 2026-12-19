@@ -25,15 +25,33 @@ def sync_device(doc, method=None):
 	"""Item Group on_update: the tick follows the tree. A ticked category ticks the groups under it;
 	unticking it unticks them. A ticked device gets its "<device> - Repairing" and
 	"<device> - Servicing" Items (created and linked when missing, enabled again on a re-tick);
-	an unticked device's Items are disabled, never deleted."""
+	an unticked device's Items, or those of a device turned into a category, are disabled, never
+	deleted."""
 	ticked = bool(doc.get("overhaul_device"))
 	if doc.is_group:
+		# A device turned into a category stops billing its own Items.
+		_set_items_disabled(doc, 1)
 		_tick_child_groups(doc, ticked)
 	elif ticked:
 		_link_device_items(doc)
 		_set_items_disabled(doc, 0)
 	elif doc.has_value_changed("overhaul_device"):
 		_set_items_disabled(doc, 1)
+
+
+def rename_device_items(doc, method=None, old: str | None = None, new: str | None = None, merge=False):
+	"""Item Group after_rename: "<old> - Repairing" becomes "<new> - Repairing" (name and, where the
+	Item Code is that name, the code too); an Item named by hand is left alone."""
+	if merge or not old or not new:
+		return
+	for field, suffix in DEVICE_ITEMS:
+		item = frappe.db.get_value("Item Group", new, field)
+		old_name, new_name = f"{old} - {suffix}", f"{new} - {suffix}"
+		if not item or frappe.db.get_value("Item", item, "item_name") != old_name:
+			continue
+		if item == old_name and not frappe.db.exists("Item", new_name):
+			item = frappe.rename_doc("Item", item, new_name)
+		frappe.db.set_value("Item", item, "item_name", new_name)
 
 
 def _tick_child_groups(category, ticked: bool):
