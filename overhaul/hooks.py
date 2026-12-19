@@ -93,8 +93,8 @@ doc_events = {
 		"after_insert": "overhaul.overhaul.notifications.push_notification_log",
 	},
 	"Item Group": {
-		"before_insert": "overhaul.overhaul.device_catalogue.inherit_device_flag",
-		"on_update": "overhaul.overhaul.device_catalogue.make_device_items",
+		"validate": "overhaul.overhaul.device_catalogue.inherit_device_flag",
+		"on_update": "overhaul.overhaul.device_catalogue.sync_device",
 	},
 	"ToDo": {
 		"validate": "overhaul.overhaul.assignment.keep_technician_todo",

@@ -27,7 +27,10 @@ Everything below is set in the desk; nothing requires a code change.
    Saving a device creates its two Items, "<device> - Repairing" and
    "<device> - Servicing" (not stock), in its own group and links them; a default that is
    already set is kept. Only groups ticked *Repair and Service Device* get them: an unticked
-   group gets no Items, and ticking it later and saving creates them then. Categories (groups
+   group gets no Items, and ticking it later and saving creates them then. The tick follows the
+   tree: saving a ticked category ticks every group under it, and a group made or moved under a
+   ticked category is ticked too. Unticking a category unticks the groups under it. An unticked
+   device's two Items are disabled, not deleted, and are enabled again when it is ticked again. Categories (groups
    that hold other groups) get none. Give each a price: on the Item, Connections > Item Price > +, Price List
    *Standard Selling* (Selling Settings' default), Rate.
    A group created under a device category is ticked automatically. A device group

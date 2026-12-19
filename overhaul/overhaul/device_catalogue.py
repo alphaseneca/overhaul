@@ -14,16 +14,42 @@ def is_device_group(item_group: str | None) -> bool:
 
 
 def inherit_device_flag(doc, method=None):
-	"""Item Group before_insert: a group created under a device category is a device too."""
-	if doc.parent_item_group and not doc.get("overhaul_device") and is_device_group(doc.parent_item_group):
+	"""Item Group validate: a group created under a device category, or moved under one, is a
+	device too."""
+	moved = doc.is_new() or doc.has_value_changed("parent_item_group")
+	if moved and not doc.get("overhaul_device") and is_device_group(doc.parent_item_group):
 		doc.overhaul_device = 1
 
 
-def make_device_items(doc, method=None):
-	"""Item Group on_update: a device gets "<device> - Repairing" and "<device> - Servicing" Items,
-	linked as its Default Repair Item and Default Service Item, unless those are already set."""
-	if doc.is_group or not doc.get("overhaul_device"):
+def sync_device(doc, method=None):
+	"""Item Group on_update: the tick follows the tree. A ticked category ticks the groups under it;
+	unticking it unticks them. A ticked device gets its "<device> - Repairing" and
+	"<device> - Servicing" Items (created and linked when missing, enabled again on a re-tick);
+	an unticked device's Items are disabled, never deleted."""
+	ticked = bool(doc.get("overhaul_device"))
+	if doc.is_group:
+		_tick_child_groups(doc, ticked)
+	elif ticked:
+		_link_device_items(doc)
+		_set_items_disabled(doc, 0)
+	elif doc.has_value_changed("overhaul_device"):
+		_set_items_disabled(doc, 1)
+
+
+def _tick_child_groups(category, ticked: bool):
+	# Unticking reaches the children only when the category itself was just unticked.
+	if not ticked and not category.has_value_changed("overhaul_device"):
 		return
+	# Saving each child runs sync_device again: devices follow, sub-categories go deeper.
+	for name in frappe.get_all(
+		"Item Group", filters={"parent_item_group": category.name, "overhaul_device": int(not ticked)}, pluck="name"
+	):
+		child = frappe.get_doc("Item Group", name)
+		child.overhaul_device = int(ticked)
+		child.save()
+
+
+def _link_device_items(doc):
 	linked = []
 	for field, suffix in DEVICE_ITEMS:
 		if doc.get(field):
@@ -38,6 +64,15 @@ def make_device_items(doc, method=None):
 		frappe.msgprint(
 			_("Linked {0}. Set their selling prices on the Items.").format(", ".join(linked)), alert=True
 		)
+
+
+def _set_items_disabled(device, disabled: int):
+	for field, _suffix in DEVICE_ITEMS:
+		item = device.get(field)
+		if item and frappe.db.get_value("Item", item, "disabled") != disabled:
+			item_doc = frappe.get_doc("Item", item)
+			item_doc.disabled = disabled
+			item_doc.save()
 
 
 def _new_service_item(item_name: str, item_group: str) -> str:

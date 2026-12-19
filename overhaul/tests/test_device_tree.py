@@ -160,3 +160,59 @@ class TestDeviceItems(OverhaulTestCase):
 		self.assertEqual(frappe.db.count("Item", {"item_group": name}), 2)
 		# A category gets no Items.
 		self.assertFalse(frappe.db.get_value("Item Group", TEST_DEVICE_CATEGORY, "overhaul_repair_item"))
+
+	def test_ticking_a_category_later_makes_its_groups_devices(self):
+		names = ("_Test Late Category", "_Test Late Sub", "_Test Late Oven")
+		frappe.db.delete("Item", {"item_group": ["in", names]})
+		for name in reversed(names):
+			frappe.db.delete("Item Group", name)
+		parent = "All Item Groups"
+		for name, is_group in zip(names, (1, 1, 0)):
+			frappe.get_doc(
+				{"doctype": "Item Group", "item_group_name": name, "parent_item_group": parent, "is_group": is_group}
+			).insert()
+			parent = name
+		self.assertEqual(frappe.db.count("Item", {"item_group": "_Test Late Oven"}), 0)
+
+		category = frappe.get_doc("Item Group", "_Test Late Category")
+		category.overhaul_device = 1
+		category.save()
+
+		for name in names:
+			self.assertEqual(frappe.db.get_value("Item Group", name, "overhaul_device"), 1)
+		self.assertEqual(
+			sorted(frappe.get_all("Item", filters={"item_group": "_Test Late Oven"}, pluck="item_name")),
+			["_Test Late Oven - Repairing", "_Test Late Oven - Servicing"],
+		)
+
+		def oven_items_disabled():
+			return sorted(frappe.get_all("Item", filters={"item_group": "_Test Late Oven"}, pluck="disabled"))
+
+		# Unticking the category unticks everything under it and disables the Items, keeping them.
+		category.reload()
+		category.overhaul_device = 0
+		category.save()
+		for name in names:
+			self.assertEqual(frappe.db.get_value("Item Group", name, "overhaul_device"), 0)
+		self.assertEqual(oven_items_disabled(), [1, 1])
+
+		# Ticking it again brings the same Items back.
+		category.reload()
+		category.overhaul_device = 1
+		category.save()
+		self.assertEqual(oven_items_disabled(), [0, 0])
+		self.assertEqual(frappe.db.count("Item", {"item_group": "_Test Late Oven"}), 2)
+
+	def test_a_group_moved_under_a_device_category_becomes_a_device(self):
+		ensure_test_catalog()
+		name = "_Test Moved Oven"
+		frappe.db.delete("Item", {"item_group": name})
+		frappe.db.delete("Item Group", name)
+		group = frappe.get_doc(
+			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": "All Item Groups"}
+		).insert()
+		self.assertFalse(group.overhaul_device)
+		group.parent_item_group = TEST_DEVICE_CATEGORY
+		group.save()
+		self.assertEqual(frappe.db.get_value("Item Group", name, "overhaul_device"), 1)
+		self.assertEqual(frappe.db.count("Item", {"item_group": name}), 2)
