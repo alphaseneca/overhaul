@@ -42,7 +42,9 @@ def _tick_child_groups(category, ticked: bool):
 		return
 	# Saving each child runs sync_device again: devices follow, sub-categories go deeper.
 	for name in frappe.get_all(
-		"Item Group", filters={"parent_item_group": category.name, "overhaul_device": int(not ticked)}, pluck="name"
+		"Item Group",
+		filters={"parent_item_group": category.name, "overhaul_device": int(not ticked)},
+		pluck="name",
 	):
 		child = frappe.get_doc("Item Group", name)
 		child.overhaul_device = int(ticked)

@@ -169,7 +169,12 @@ class TestDeviceItems(OverhaulTestCase):
 		parent = "All Item Groups"
 		for name, is_group in zip(names, (1, 1, 0)):
 			frappe.get_doc(
-				{"doctype": "Item Group", "item_group_name": name, "parent_item_group": parent, "is_group": is_group}
+				{
+					"doctype": "Item Group",
+					"item_group_name": name,
+					"parent_item_group": parent,
+					"is_group": is_group,
+				}
 			).insert()
 			parent = name
 		self.assertEqual(frappe.db.count("Item", {"item_group": "_Test Late Oven"}), 0)
