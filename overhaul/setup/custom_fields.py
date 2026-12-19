@@ -62,7 +62,8 @@ CUSTOM_FIELDS = {
 			"fieldtype": "Check",
 			"default": "1",
 			"insert_after": "overhaul_service_item",
-			"depends_on": "eval:doc.overhaul_device",
+			# Follow-up is read from a sold Item's own group, and Items sit only in devices.
+			"depends_on": "eval:doc.overhaul_device && !doc.is_group",
 		},
 		{
 			"fieldname": "overhaul_followup_days",
@@ -70,7 +71,7 @@ CUSTOM_FIELDS = {
 			"fieldtype": "Int",
 			"default": "180",
 			"insert_after": "overhaul_enable_followup",
-			"depends_on": "eval:doc.overhaul_device && doc.overhaul_enable_followup",
+			"depends_on": "eval:doc.overhaul_device && !doc.is_group && doc.overhaul_enable_followup",
 		},
 		{
 			"fieldname": "overhaul_followup_action",
@@ -79,7 +80,7 @@ CUSTOM_FIELDS = {
 			"options": "Front Desk Call Task\nAutomated Customer Notification\nBoth",
 			"default": "Both",
 			"insert_after": "overhaul_followup_days",
-			"depends_on": "eval:doc.overhaul_device && doc.overhaul_enable_followup",
+			"depends_on": "eval:doc.overhaul_device && !doc.is_group && doc.overhaul_enable_followup",
 		},
 	],
 	"Designation": [

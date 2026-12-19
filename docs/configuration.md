@@ -38,7 +38,7 @@ Everything below is set in the desk; nothing requires a code change.
    straight from the order's Brand field.
 
 Serialised items of a device group are registered as **Overhaul Customer
-Devices** when sold. Follow-up interval and action are set on the Item Group.
+Devices** when sold. Follow-up interval and action are set on the device's Item Group (categories have none).
 
 ## Pricing
 
