@@ -167,7 +167,7 @@ class TestDeviceItems(OverhaulTestCase):
 		for name in reversed(names):
 			frappe.db.delete("Item Group", name)
 		parent = "All Item Groups"
-		for name, is_group in zip(names, (1, 1, 0)):
+		for name, is_group in zip(names, (1, 1, 0), strict=True):
 			frappe.get_doc(
 				{
 					"doctype": "Item Group",
