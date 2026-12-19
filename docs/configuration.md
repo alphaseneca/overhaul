@@ -22,11 +22,13 @@ Everything below is set in the desk; nothing requires a code change.
 1. **Devices** are ERPNext **Item Groups** ticked *Repair and Service Device*. Groups
    are categories; leaf groups are devices. Each leaf device picks a **Default
    Repair Item** and **Default Service Item** from the Items of that group
-   (Oven: Oven Repair, Oven Servicing), whose standard rate is the default
+   (Oven: Oven - Repairing, Oven - Servicing), whose price is the default
    charge. A **Device Category** must be chosen before the **Device** on an order.
-   Saving a new device creates its two Items, "<device> - Repairing" and
-   "<device> - Servicing" (not stock), in its own group and links them, unless both are
-   already set. Give each a price: on the Item, Connections > Item Price > +, Price List
+   Saving a device creates its two Items, "<device> - Repairing" and
+   "<device> - Servicing" (not stock), in its own group and links them; a default that is
+   already set is kept. Only groups ticked *Repair and Service Device* get them: an unticked
+   group gets no Items, and ticking it later and saving creates them then. Categories (groups
+   that hold other groups) get none. Give each a price: on the Item, Connections > Item Price > +, Price List
    *Standard Selling* (Selling Settings' default), Rate.
    A group created under a device category is ticked automatically. A device group
    may hold other Items too, such as ovens for sale or oven parts; only the two
