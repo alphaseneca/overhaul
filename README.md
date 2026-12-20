@@ -12,7 +12,9 @@ does not depend on any other custom app.
 
 - **Intake**: Repair or Service orders, In-House or On-Site, with a device
   catalogue (Device Category > Device, both ERPNext Item Groups); each device is billed
-  with its own "<device> - Repairing" and "<device> - Servicing" Items.
+  with its own "<device> - Repairing" and "<device> - Servicing" Items. The device tick follows
+  the tree: tick a category and every group under it becomes a device; untick, rename or turn a
+  device into a category and its Items are disabled or renamed to match.
 - **Batches**: tick *Batch Intake* on a new order to book up to 15 units at
   once under one batch id, numbered `0x1`..`0xF`, invoiced and delivered
   together or one by one.
