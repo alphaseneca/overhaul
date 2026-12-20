@@ -161,6 +161,11 @@ installed. Printer Integration writes their commands and sends them to the print
 
 They print the default company (Global Defaults) and use no Letter Head.
 
+To print or reprint one at any time, open the order, click the printer icon and choose the format;
+it goes to the LAN printer of that language. Sales User, Maintenance User, Maintenance Manager and
+System Manager may print orders. A site that changed Overhaul Order's permissions in Role
+Permissions Manager keeps its own rows: tick **Print** there.
+
 Their **Raw Commands** are the printer's own commands (ESC/POS, or TSPL in dots at 203 dpi), so a
 business changes the text, positions and fonts in **Print Format**. They are created once; an update
 of Overhaul never overwrites them. Printer Integration's README lists the helpers they use.

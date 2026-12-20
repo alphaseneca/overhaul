@@ -73,6 +73,10 @@ class TestRBAC(PersonaTestCase):
 
 		for doctype in ("Customer", "Address", "Contact", "Overhaul Order"):
 			self.assertCan(self.front_desk, "create", doctype)
+		# Receipt and device sticker can be printed again from the order after intake.
+		for user in (self.front_desk, self.tech, self.manager):
+			self.assertCan(user, "print", "Overhaul Order")
+		self.assertCan(self.stores, "print", "Overhaul Order", allowed=False)
 		self.assertCan(self.front_desk, "read", "Sales Invoice")
 		self.assertCan(self.front_desk, "create", "Sales Invoice", allowed=False)
 		self.assertCan(self.front_desk, "create", "Stock Entry", allowed=False)
